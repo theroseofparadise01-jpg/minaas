@@ -39,12 +39,31 @@ renderDhikr();updateCounter();
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(!deferredPrompt){showToast("من قائمة المتصفح اختَر «إضافة إلى الشاشة الرئيسية»");return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+
 let allSurahs = [];
 const quranApi = "https://" + "api.alquran.cloud/v1/surah";
+
+function checkBookmark() {
+  const saved = JSON.parse(localStorage.getItem("minaas_bookmark") || "null");
+  const banner = $("#bookmarkBanner");
+  if (saved && banner) {
+    banner.hidden = false;
+    $("#bookmarkText").textContent = `🔖 توقفت عند: ${saved.name} - آية (${saved.ayah})`;
+    $("#resumeBookmarkBtn").onclick = () => openSurah(saved.num, saved.name, saved.ayah);
+  }
+}
+
+window.saveBookmark = (num, name, ayah) => {
+  localStorage.setItem("minaas_bookmark", JSON.stringify({ num, name, ayah }));
+  checkBookmark();
+  alert(`✅ تم حفظ العلامة عند ${name} - الآية رقم ${ayah}`);
+};
 
 async function initQuran() {
   const listEl = $("#surahList");
   if (!listEl) return;
+  checkBookmark();
   try {
     const res = await fetch(quranApi);
     const data = await res.json();
@@ -67,18 +86,29 @@ function renderSurahList(surahs) {
   `).join("");
 }
 
-window.openSurah = async (num, name) => {
+window.openSurah = async (num, name, targetAyah = null) => {
   $("#surahList").hidden = true;
   $("#surahSearch").parentElement.hidden = true;
+  if ($("#bookmarkBanner")) $("#bookmarkBanner").hidden = true;
   $("#surahReader").hidden = false;
   $("#surahTitle").textContent = name;
   $("#surahText").innerHTML = "جاري تحميل الآيات...";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!targetAyah) window.scrollTo({ top: 0, behavior: "smooth" });
   try {
     const res = await fetch(`${quranApi}/${num}`);
     const data = await res.json();
-    const ayahs = data.data.ayahs.map(a => `${a.text} <span style="color: var(--accent, #2e7d6b); font-size: 18px;">﴿${a.numberInSurah}﴾</span>`).join(" ");
+    const ayahs = data.data.ayahs.map(a => 
+      `<span id="ayah-${a.numberInSurah}">${a.text} <button onclick="saveBookmark(${num}, '${name}', ${a.numberInSurah})" title="اضغط لحفظ العلامة هنا" style="background:none;border:none;cursor:pointer;color:var(--accent,#2e7d6b);font-size:18px;font-family:inherit;">﴿${a.numberInSurah}﴾</button></span>`
+    ).join(" ");
     $("#surahText").innerHTML = ayahs;
+    if (targetAyah) {
+      const el = $(`#ayah-${targetAyah}`);
+      if (el) {
+        el.style.backgroundColor = "rgba(46, 125, 107, 0.15)";
+        el.style.borderRadius = "6px";
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
   } catch (e) {
     $("#surahText").innerHTML = "تعذّر تحميل الآيات.";
   }
@@ -89,6 +119,7 @@ if ($("#backToSurahs")) {
     $("#surahReader").hidden = true;
     $("#surahList").hidden = false;
     $("#surahSearch").parentElement.hidden = false;
+    checkBookmark();
   };
 }
 
