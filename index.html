@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123c35">
+  <meta name="description" content="مِئناس — رفيق القرآن والذِّكر. مساحة هادئة للذكر والتأمل والطمأنينة.">
+  <title>مِئناس | رفيق القرآن والذِّكر</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="مِئناس - الرئيسية">
+        <span class="brand-mark">م</span>
+        <span><strong>مِئناس</strong><small>رفيق القرآن والذِّكر</small></span>
+      </a>
+      <nav class="side-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-item active" data-view="home"><span>⌂</span> الرئيسية</button>
+        <button class="nav-item" data-view="adhkar"><span>✧</span> الأذكار</button>
+        <button class="nav-item" data-view="tasbih"><span>◉</span> المسبحة</button>
+        <button class="nav-item" data-view="quran"><span>۞</span> القرآن الكريم</button>
+        <button class="nav-item" data-view="favorites"><span>♡</span> محفوظاتي</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="verse-mini">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾<small>الرعد · ٢٨</small></div>
+        <button class="theme-toggle" id="themeToggle">◐ <span>تغيير المظهر</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-brand" data-view="home"><span class="brand-mark">م</span><strong>مِئناس</strong></button>
+        <div class="topbar-note">مساحة صغيرة… لطمأنينة أكبر</div>
+        <div class="top-actions">
+          <button class="icon-btn" id="installBtn" hidden title="تثبيت مِئناس">⇩ <span>ثبّت التطبيق</span></button>
+          <button class="icon-btn" id="themeTop" title="تغيير المظهر">◐</button>
+        </div>
+      </header>
+
+      <section class="view active" id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">أهلاً بك في مِئناس</span>
+            <h1>اجعل لقلبك<br><em>وِرداً من النور.</em></h1>
+            <p>رفيقك الهادئ للقرآن والذِّكر، خطوة صغيرة كل يوم تقرّبك من الطمأنينة.</p>
+            <button class="primary-btn" data-view="adhkar">ابدأ وِردك اليومي <span>←</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="moon">☾</div><div class="star star-a">✦</div><div class="star star-b">✧</div>
+            <div class="art-caption">واذكر ربك<br><b>إذا نسيت</b></div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">مساحتك اليومية</span><h2>من أين نبدأ؟</h2></div>
+          <span class="date-pill" id="todayDate"></span>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card green-card" data-view="adhkar">
+            <span class="feature-icon">✧</span><span class="feature-title">الأذكار</span>
+            <span class="feature-desc">صباحك ومساءك… حصنٌ وطمأنينة</span><span class="card-arrow">←</span>
+          </button>
+          <button class="feature-card sand-card" data-view="tasbih">
+            <span class="feature-icon">◉</span><span class="feature-title">المسبحة</span>
+            <span class="feature-desc">لحظات ذكر، على مهل</span><span class="card-arrow">←</span>
+          </button>
+          <button class="feature-card lilac-card" data-view="quran">
+            <span class="feature-icon">۞</span><span class="feature-title">القرآن الكريم</span>
+            <span class="feature-desc">مساحة للتلاوة والتدبّر</span><span class="card-arrow">←</span>
+          </button>
+          <button class="feature-card rose-card" data-view="favorites">
+            <span class="feature-icon">♡</span><span class="feature-title">محفوظاتي</span>
+            <span class="feature-desc">اجمع ما تحب العودة إليه</span><span class="card-arrow">←</span>
+          </button>
+        </div>
+
+        <div class="daily-quote">
+          <span class="quote-mark">“</span>
+          <div><span class="eyebrow">وقفة اليوم</span><p>القليل الدائم خيرٌ من الكثير المنقطع.</p><small>خذ من يومك لحظةً للذكر، ولو كانت قصيرة.</small></div>
+          <span class="leaf-decoration">❧</span>
+        </div>
+      </section>
+
+      <section class="view" id="adhkar">
+        <div class="page-intro"><span class="eyebrow">وِردك بين يديك</span><h1>الأذكار</h1><p>اختر وِردك، واقرأه على مهل. لا تستعجل قلبك.</p></div>
+        <div class="tabs" id="adhkarTabs">
+          <button class="tab active" data-kind="morning">أذكار الصباح</button>
+          <button class="tab" data-kind="evening">أذكار المساء</button>
+          <button class="tab" data-kind="general">أذكار متنوعة</button>
+        </div>
+        <div class="dhikr-list" id="dhikrList"></div>
+      </section>
+
+      <section class="view" id="tasbih">
+        <div class="page-intro"><span class="eyebrow">لحظة صفاء</span><h1>المسبحة الإلكترونية</h1><p>اضغط مع كل تسبيحة، واجعلها لحظة حضور لا مجرد عدّ.</p></div>
+        <div class="tasbih-panel">
+          <div class="tasbih-label">التسبيح الحالي</div>
+          <div class="tasbih-phrase" id="tasbihPhrase">سُبْحَانَ اللَّهِ</div>
+          <div class="counter" id="counter">٠٠</div>
+          <div class="counter-caption">عدد التسبيحات</div>
+          <button class="bead-button" id="countBtn" aria-label="أضف تسبيحة"><span>سبّح</span><small>اضغط هنا</small></button>
+          <div class="tasbih-controls">
+            <button class="soft-btn" id="resetCount">إعادة العدّ ↺</button>
+            <button class="soft-btn" id="nextPhrase">تغيير الذكر ⇄</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="quran">
+        <div class="page-intro"><span class="eyebrow">نورٌ يُتلى</span><h1>القرآن الكريم</h1><p>اجعل للقرآن نصيباً من يومك، ولو بآيات قليلة.</p></div>
+        <div class="quran-welcome">
+          <div class="quran-symbol">۞</div>
+          <h2>رحلتك مع كلام الله</h2>
+          <p>هذا القسم مهيّأ لإضافة المصحف، والبحث في السور والآيات، والعلامات المرجعية، ومتابعة موضع القراءة في التحديث القادم.</p>
+          <div class="coming-soon">قريباً بإذن الله</div>
+        </div>
+      </section>
+
+      <section class="view" id="favorites">
+        <div class="page-intro"><span class="eyebrow">ما يلامس قلبك</span><h1>محفوظاتي</h1><p>الأذكار التي وضعتها في قائمتك لتعود إليها متى شئت.</p></div>
+        <div class="dhikr-list" id="favoriteList"></div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-brand"><span class="brand-mark">م</span><strong>مِئناس</strong></div>
+        <p>رفيق القرآن والذِّكر</p>
+        <div class="footer-line"></div>
+        <div class="prayer-note">
+          <h3>🌿 لا تنسوني من صالح دعائكم</h3>
+          <p>إن وجدتُم في مِئناس ما يلامس قلوبكم وينفعكم، فلا تنسوا صاحبة هذا العمل من دعوةٍ طيبة بظهر الغيب.</p>
+          <p>اللهم اجعل هذا العمل صدقةً جارية لي ولوالدي، وانفع به من مرّ عليه، واكتب أجره لكل من ساهم في نشر الخير.</p>
+          <p>وأسألكم دعوةً صادقة بأن يرزقني الله التوفيق والقبول، وأن يجعل لي من كل خير نصيباً.</p>
+          <b>جزاكم الله خيراً، وبارك الله فيكم. 🤍</b>
+        </div>
+        <small class="copyright">صُنع بمحبة، ليكون باباً للخير.</small>
+      </footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="التنقل">
+    <button class="active" data-view="home"><span>⌂</span>الرئيسية</button>
+    <button data-view="adhkar"><span>✧</span>الأذكار</button>
+    <button data-view="tasbih"><span>◉</span>المسبحة</button>
+    <button data-view="quran"><span>۞</span>القرآن</button>
+    <button data-view="favorites"><span>♡</span>محفوظاتي</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
