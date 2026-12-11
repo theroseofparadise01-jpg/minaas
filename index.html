@@ -112,9 +112,29 @@
 
       <section class="view" id="quran">
         <div class="page-intro"><span class="eyebrow">نورٌ يُتلى</span><h1>القرآن الكريم</h1><p>اجعل للقرآن نصيباً من يومك، ولو بآيات قليلة.</p></div>
-       <div id="quranContainer">
+ <div id="quranContainer">
+  <div id="bookmarkBanner" hidden style="margin-bottom: 16px; padding: 14px 18px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid rgba(46,125,107,0.3); display: flex; justify-content: space-between; align-items: center;">
+    <span id="bookmarkText" style="font-weight: bold;"></span>
+    <button class="soft-btn" id="resumeBookmarkBtn">متابعة القراءة ←</button>
+  </div>
   <div style="margin-bottom: 16px;">
     <input type="text" id="surahSearch" placeholder="ابحث عن اسم السورة..." style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.3); font-family: inherit; font-size: 16px; background: var(--surface, #fff); color: inherit;">
+  </div>
+  <div class="feature-grid" id="surahList">جاري تحميل السور...</div>
+  <div id="surahReader" hidden>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+      <button class="soft-btn" id="backToSurahs">→ العودة لقائمة السور</button>
+      <span style="font-size: 14px; opacity: 0.8;">💡 اضغط على رقم أي آية لحفظها كعلامة</span>
+    </div>
+    <article class="dhikr-card" style="padding: 24px;">
+      <h2 id="surahTitle" style="text-align: center; margin-bottom: 16px;"></h2>
+      <div id="surahText" style="font-size: 22px; line-height: 2.2; text-align: justify;"></div>
+    </article>
+  </div>
+</div>
+
+        <div style="margin-bottom: 16px;">
+        <input type="text" id="surahSearch" placeholder="ابحث عن اسم السورة..." style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.3); font-family: inherit; font-size: 16px; background: var(--surface, #fff); color: inherit;">
   </div>
   <div class="feature-grid" id="surahList">جاري تحميل السور...</div>
   <div id="surahReader" hidden>
