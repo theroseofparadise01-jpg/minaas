@@ -39,3 +39,64 @@ renderDhikr();updateCounter();
 let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(!deferredPrompt){showToast("من قائمة المتصفح اختَر «إضافة إلى الشاشة الرئيسية»");return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+let allSurahs = [];
+const quranApi = "https://" + "api.alquran.cloud/v1/surah";
+
+async function initQuran() {
+  const listEl = $("#surahList");
+  if (!listEl) return;
+  try {
+    const res = await fetch(quranApi);
+    const data = await res.json();
+    allSurahs = data.data;
+    renderSurahList(allSurahs);
+  } catch (e) {
+    listEl.innerHTML = "<p>تعذّر تحميل السور، يرجى التأكد من الاتصال بالإنترنت.</p>";
+  }
+}
+
+function renderSurahList(surahs) {
+  const listEl = $("#surahList");
+  listEl.innerHTML = surahs.map(s => `
+    <button class="feature-card green-card" onclick="openSurah(${s.number}, '${s.name}')">
+      <span class="feature-icon">${s.number}</span>
+      <span class="feature-title">${s.name}</span>
+      <span class="feature-desc">${s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · ${s.numberOfAyahs} آية</span>
+      <span class="card-arrow">←</span>
+    </button>
+  `).join("");
+}
+
+window.openSurah = async (num, name) => {
+  $("#surahList").hidden = true;
+  $("#surahSearch").parentElement.hidden = true;
+  $("#surahReader").hidden = false;
+  $("#surahTitle").textContent = name;
+  $("#surahText").innerHTML = "جاري تحميل الآيات...";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  try {
+    const res = await fetch(`${quranApi}/${num}`);
+    const data = await res.json();
+    const ayahs = data.data.ayahs.map(a => `${a.text} <span style="color: var(--accent, #2e7d6b); font-size: 18px;">﴿${a.numberInSurah}﴾</span>`).join(" ");
+    $("#surahText").innerHTML = ayahs;
+  } catch (e) {
+    $("#surahText").innerHTML = "تعذّر تحميل الآيات.";
+  }
+};
+
+if ($("#backToSurahs")) {
+  $("#backToSurahs").onclick = () => {
+    $("#surahReader").hidden = true;
+    $("#surahList").hidden = false;
+    $("#surahSearch").parentElement.hidden = false;
+  };
+}
+
+if ($("#surahSearch")) {
+  $("#surahSearch").oninput = (e) => {
+    const q = e.target.value.trim();
+    renderSurahList(allSurahs.filter(s => s.name.includes(q)));
+  };
+}
+
+initQuran();
