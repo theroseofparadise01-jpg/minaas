@@ -1,4 +1,3 @@
-// 1. قاعدة بيانات الأذكار والأدعية الشاملة
 const dhikrData = {
   morning: [
     { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
@@ -28,7 +27,6 @@ const dhikrData = {
   ]
 };
 
-// أذكار حسب الشعور
 const moodData = {
   anxious: { title: "عند القلق والتوتر", verse: "﴿ الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾", dua: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ." },
   sad: { title: "عند الضيق والحزن", verse: "﴿ لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا ﴾", dua: "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ." },
@@ -42,9 +40,15 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 
 function showToast(msg) {
   let t = $("#toast");
-  if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#3d5575;color:#fff;padding:10px 20px;border-radius:30px;z-index:9999;font-size:13px;"; document.body.appendChild(t); }
-  t.textContent = msg; t.hidden = false;
-  setTimeout(() => t.hidden = true, 2400);
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#3d5575;color:#fff;padding:10px 20px;border-radius:30px;z-index:9999;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.15);";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2500);
 }
 
 function setView(name) {
@@ -55,7 +59,6 @@ function setView(name) {
 }
 $$("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 
-// عرض الأذكار
 function renderDhikr() {
   const list = $("#dhikrList");
   if (!list) return;
@@ -117,7 +120,6 @@ function renderFavorites() {
   });
 }
 
-// المسبحة
 function updateCounter() {
   if (!$("#counter")) return;
   $("#counter").textContent = String(count).padStart(2, "0").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -128,16 +130,13 @@ if ($("#countBtn")) $("#countBtn").onclick = () => { count++; updateCounter(); i
 if ($("#resetCount")) $("#resetCount").onclick = () => { count = 0; updateCounter(); showToast("تمت إعادة العدّ"); };
 if ($("#nextPhrase")) $("#nextPhrase").onclick = () => { phraseIndex = (phraseIndex + 1) % phrases.length; updateCounter(); };
 
-// المظهر والتاريخ
 function toggleTheme() { document.body.classList.toggle("dark"); localStorage.setItem("minaas-dark", document.body.classList.contains("dark")); }
 if ($("#themeToggle")) $("#themeToggle").onclick = toggleTheme;
 if ($("#themeTop")) $("#themeTop").onclick = toggleTheme;
 if (localStorage.getItem("minaas-dark") === "true") document.body.classList.add("dark");
 if ($("#todayDate")) $("#todayDate").textContent = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
-// ==========================================
-// 2. نظام التحدي اليومي (رحلة الصباح والمساء) والمكافأة
-// ==========================================
+// التحدي اليومي
 let challengeQueue = [], challengeIndex = 0, challengeRem = 0, challengeType = "morning";
 
 window.startChallenge = (type = "morning") => {
@@ -156,11 +155,14 @@ function renderChallengeModal() {
     modal.style.cssText = "position:fixed;inset:0;background:rgba(53,70,95,0.85);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;";
     document.body.appendChild(modal);
   }
-  modal.hidden = false;
+  modal.style.display = "flex";
 
-  // شاشة المكافأة عند إتمام التحدي
   if (challengeIndex >= challengeQueue.length) {
-    const rewardSurah = challengeType === "morning" ? { num: 36, name: "سورة يس", desc: "هدية الصباح: اقرأ أول 20 آية من سورة يس لتنير يومك" } : { num: 67, name: "سورة الملك", desc: "هدية المساء: اقرأ سورة الملك المنجية قبل نومك" };
+    const rewardSurah = challengeType === "morning"
+      ? { num: 36, name: "سورة يس", desc: "هدية الصباح: اقرأ أول 20 آية من سورة يس لتنير يومك" }
+      : { num: 67, name: "سورة الملك", desc: "هدية المساء: اقرأ سورة الملك المنجية قبل نومك" };
     modal.innerHTML = `
-      <div style="background:var(--paper);max-width:500px;width:100%;border-radius:26px;padding:32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
-        <div style="font-size:50px;margin-bottom:10px;">🌿✨</div>
+      <div style="background:var(--paper);max-width:500px;width:100%;border-radius:26px;padding:32px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:10px;">🌿✨</div>
+        <h2 style="font-family:'Amiri',serif;font-size:28px;color:#3d5575;margin:0 0 10px;">أتممت حصنك اليومي بنجاح!</h2>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:20px;">تقبّل الله طاعتك وحفظك بحفظه. وهذه مكافأة لقلبك:</p>
