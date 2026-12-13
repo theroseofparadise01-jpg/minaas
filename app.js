@@ -136,7 +136,6 @@ if ($("#themeTop")) $("#themeTop").onclick = toggleTheme;
 if (localStorage.getItem("minaas-dark") === "true") document.body.classList.add("dark");
 if ($("#todayDate")) $("#todayDate").textContent = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
-// التحدي اليومي
 let challengeQueue = [], challengeIndex = 0, challengeRem = 0, challengeType = "morning";
 
 window.startChallenge = (type = "morning") => {
