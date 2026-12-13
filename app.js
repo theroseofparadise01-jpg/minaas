@@ -165,3 +165,53 @@ function renderChallengeModal() {
         <div style="font-size:48px;margin-bottom:10px;">🌿✨</div>
         <h2 style="font-family:'Amiri',serif;font-size:28px;color:#3d5575;margin:0 0 10px;">أتممت حصنك اليومي بنجاح!</h2>
         <p style="color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:20px;">تقبّل الله طاعتك وحفظك بحفظه. وهذه مكافأة لقلبك:</p>
+        <div style="background:#f5e9dc;border-radius:16px;padding:14px;margin:18px 0;">
+          <strong>${rewardSurah.name}</strong>
+          <p style="margin:8px 0 0;">${rewardSurah.desc}</p>
+        </div>
+        <button type="button" class="primary-btn" data-challenge-close>إنهاء</button>
+      </div>`;
+    modal.querySelector("[data-challenge-close]").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+    return;
+  }
+
+  const item = challengeQueue[challengeIndex];
+  modal.innerHTML = `
+    <div style="background:var(--paper);max-width:500px;width:100%;border-radius:26px;padding:28px;text-align:center;">
+      <button type="button" data-challenge-close style="float:left;border:0;background:transparent;font-size:22px;cursor:pointer;" aria-label="إغلاق">×</button>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:14px;">
+        الذكر ${challengeIndex + 1} من ${challengeQueue.length}
+      </div>
+      <div style="font-family:'Amiri',serif;font-size:24px;line-height:2;margin:12px 0;">${item.text}</div>
+      <div style="margin:12px 0;color:var(--muted);">المتبقي: <strong>${challengeRem}</strong></div>
+      <button type="button" class="primary-btn" data-challenge-count>تم الذكر</button>
+    </div>`;
+  modal.querySelector("[data-challenge-close]").addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+  modal.querySelector("[data-challenge-count]").addEventListener("click", () => {
+    challengeRem--;
+    if (challengeRem <= 0) {
+      challengeIndex++;
+      if (challengeIndex < challengeQueue.length) {
+        challengeRem = challengeQueue[challengeIndex].count;
+      }
+    }
+    renderChallengeModal();
+  });
+}
+
+// تهيئة الواجهة عند تحميل الملف
+renderDhikr();
+updateCounter();
+
+// تفعيل تحديثات التطبيق دون تعطيل التصفح عند فتحه محلياً
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("تعذر تسجيل Service Worker:", error);
+    });
+  });
+}
