@@ -1,133 +1,166 @@
+// 1. قاعدة بيانات الأذكار والأدعية الشاملة
 const dhikrData = {
- morning: [
-  {id:"m1",text:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.",count:"مرة واحدة"},
-  {id:"m2",text:"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.",count:"مرة واحدة"},
-  {id:"m3",text:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.",count:"ثلاث مرات"}
- ],
- evening: [
-  {id:"e1",text:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.",count:"مرة واحدة"},
-  {id:"e2",text:"اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.",count:"مرة واحدة"},
-  {id:"e3",text:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.",count:"ثلاث مرات"}
- ],
- general: [
-  {id:"g1",text:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.",count:"مئة مرة"},
-  {id:"g2",text:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.",count:"كرّرها ما استطعت"},
-  {id:"g3",text:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.",count:"من كنوز الجنة"}
- ]
-};
-const phrases=["سُبْحَانَ اللَّهِ","الْحَمْدُ لِلَّهِ","اللَّهُ أَكْبَرُ","أَسْتَغْفِرُ اللَّهَ"];
-let count=Number(localStorage.getItem("minaas-count")||0), phraseIndex=0, currentKind="morning";
-let favorites=JSON.parse(localStorage.getItem("minaas-favs")||"[]");
-const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-function showToast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
-function setView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id===name));$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));window.scrollTo({top:0,behavior:"smooth"});if(name==="favorites")renderFavorites()}
-$$("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
-function renderDhikr(){const list=$("#dhikrList");list.innerHTML=dhikrData[currentKind].map(d=>`<article class="dhikr-card"><div class="dhikr-text">${d.text}</div><div class="dhikr-meta"><span>العدد المستحب: ${d.count}</span><div class="dhikr-actions"><button class="small-action ${favorites.includes(d.id)?"saved":""}" data-fav="${d.id}">${favorites.includes(d.id)?"♥ محفوظ":"♡ حفظ"}</button><button class="small-action" data-copy="${d.id}">نسخ النص</button></div></div></article>`).join("");bindCardActions()}
-function allDhikr(){return Object.values(dhikrData).flat()}
-function bindCardActions(){$$("[data-fav]").forEach(b=>b.onclick=()=>{const id=b.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem("minaas-favs",JSON.stringify(favorites));renderDhikr();showToast(favorites.includes(id)?"أُضيف إلى محفوظاتك":"أُزيل من محفوظاتك")});$$("[data-copy]").forEach(b=>b.onclick=async()=>{const d=allDhikr().find(x=>x.id===b.dataset.copy);try{await navigator.clipboard.writeText(d.text);showToast("تم نسخ الذكر")}catch(e){showToast("تعذّر النسخ في هذا المتصفح")}})}
-$("#adhkarTabs").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(!b)return;currentKind=b.dataset.kind;$$(".tab").forEach(x=>x.classList.toggle("active",x===b));renderDhikr()});
-function renderFavorites(){const list=$("#favoriteList"),items=allDhikr().filter(d=>favorites.includes(d.id));list.innerHTML=items.length?items.map(d=>`<article class="dhikr-card"><div class="dhikr-text">${d.text}</div><div class="dhikr-meta"><span>${d.count}</span><button class="small-action saved" data-fav="${d.id}">إزالة ♥</button></div></article>`).join(""):'<div class="empty-state">لم تحفظ أي ذكر بعد.<br>يمكنك الضغط على ♡ بجانب الذكر لإضافته هنا.</div>';$$("[data-fav]").forEach(b=>b.onclick=()=>{favorites=favorites.filter(x=>x!==b.dataset.fav);localStorage.setItem("minaas-favs",JSON.stringify(favorites));renderFavorites();showToast("أُزيل من محفوظاتك")})}
-function updateCounter(){const n=String(count).padStart(2,"0").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);$("#counter").textContent=n;$("#tasbihPhrase").textContent=phrases[phraseIndex];localStorage.setItem("minaas-count",count)}
-$("#countBtn").onclick=()=>{count++;updateCounter();if(count%33===0&&count!==0)showToast("تقبّل الله ذكرك 🌿")};
-$("#resetCount").onclick=()=>{count=0;updateCounter();showToast("تمت إعادة العدّ")};
-$("#nextPhrase").onclick=()=>{phraseIndex=(phraseIndex+1)%phrases.length;updateCounter()};
-function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("minaas-dark",document.body.classList.contains("dark"))}
-$("#themeToggle").onclick=toggleTheme;$("#themeTop").onclick=toggleTheme;
-if(localStorage.getItem("minaas-dark")==="true")document.body.classList.add("dark");
-const date=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date());$("#todayDate").textContent=date;
-renderDhikr();updateCounter();
-let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#installBtn").hidden=false});
-$("#installBtn").onclick=async()=>{if(!deferredPrompt){showToast("من قائمة المتصفح اختَر «إضافة إلى الشاشة الرئيسية»");return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#installBtn").hidden=true};
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-
-
-let allSurahs = [];
-const quranApi = "https://" + "api.alquran.cloud/v1/surah";
-
-function checkBookmark() {
-  const saved = JSON.parse(localStorage.getItem("minaas_bookmark") || "null");
-  const banner = $("#bookmarkBanner");
-  if (saved && banner) {
-    banner.hidden = false;
-    $("#bookmarkText").textContent = `🔖 توقفت عند: ${saved.name} - آية (${saved.ayah})`;
-    $("#resumeBookmarkBtn").onclick = () => openSurah(saved.num, saved.name, saved.ayah);
-  }
-}
-
-window.saveBookmark = (num, name, ayah) => {
-  localStorage.setItem("minaas_bookmark", JSON.stringify({ num, name, ayah }));
-  checkBookmark();
-  alert(`✅ تم حفظ العلامة عند ${name} - الآية رقم ${ayah}`);
+  morning: [
+    { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
+    { id: "m2", text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.", count: 1 },
+    { id: "m3", text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3 },
+    { id: "m4", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3 },
+    { id: "m5", text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 1 },
+    { id: "m6", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", count: 3 }
+  ],
+  evening: [
+    { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
+    { id: "e2", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3 },
+    { id: "e3", text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3 },
+    { id: "e4", text: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ.", count: 4 },
+    { id: "e5", text: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", count: 7 }
+  ],
+  sleep: [
+    { id: "s1", text: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.", count: 1 },
+    { id: "s2", text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3 },
+    { id: "s3", text: "سُبْحَانَ اللَّهِ (٣٣)، وَالْحَمْدُ لِلَّهِ (٣٣)، وَاللَّهُ أَكْبَرُ (٣٤).", count: 1 }
+  ],
+  general: [
+    { id: "g1", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ.", count: 3 },
+    { id: "g2", text: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ.", count: 10 },
+    { id: "g3", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", count: 10 },
+    { id: "g4", text: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ.", count: 3 }
+  ]
 };
 
-async function initQuran() {
-  const listEl = $("#surahList");
-  if (!listEl) return;
-  checkBookmark();
-  try {
-    const res = await fetch(quranApi);
-    const data = await res.json();
-    allSurahs = data.data;
-    renderSurahList(allSurahs);
-  } catch (e) {
-    listEl.innerHTML = "<p>تعذّر تحميل السور، يرجى التأكد من الاتصال بالإنترنت.</p>";
-  }
+// أذكار حسب الشعور
+const moodData = {
+  anxious: { title: "عند القلق والتوتر", verse: "﴿ الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾", dua: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ." },
+  sad: { title: "عند الضيق والحزن", verse: "﴿ لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا ﴾", dua: "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ." },
+  grateful: { title: "في لحظات الامتنان", verse: "﴿ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ﴾", dua: "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ." }
+};
+
+const phrases = ["سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "أَسْتَغْفِرُ اللَّهَ", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"];
+let count = Number(localStorage.getItem("minaas-count") || 0), phraseIndex = 0, currentKind = "morning";
+let favorites = JSON.parse(localStorage.getItem("minaas-favs") || "[]");
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+
+function showToast(msg) {
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#3d5575;color:#fff;padding:10px 20px;border-radius:30px;z-index:9999;font-size:13px;"; document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false;
+  setTimeout(() => t.hidden = true, 2400);
 }
 
-function renderSurahList(surahs) {
-  const listEl = $("#surahList");
-  listEl.innerHTML = surahs.map(s => `
-    <button class="feature-card green-card" onclick="openSurah(${s.number}, '${s.name}')">
-      <span class="feature-icon">${s.number}</span>
-      <span class="feature-title">${s.name}</span>
-      <span class="feature-desc">${s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · ${s.numberOfAyahs} آية</span>
-      <span class="card-arrow">←</span>
-    </button>
+function setView(name) {
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === name));
+  $$("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (name === "favorites") renderFavorites();
+}
+$$("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+// عرض الأذكار
+function renderDhikr() {
+  const list = $("#dhikrList");
+  if (!list) return;
+  list.innerHTML = (dhikrData[currentKind] || []).map(d => `
+    <article class="dhikr-card">
+      <div class="dhikr-text">${d.text}</div>
+      <div class="dhikr-meta">
+        <span>التكرار: ${d.count} ${d.count === 1 ? "مرة" : "مرات"}</span>
+        <div class="dhikr-actions">
+          <button class="small-action ${favorites.includes(d.id) ? "saved" : ""}" data-fav="${d.id}">${favorites.includes(d.id) ? "♥ محفوظ" : "♡ حفظ"}</button>
+          <button class="small-action" data-copy="${d.id}">نسخ</button>
+        </div>
+      </div>
+    </article>
   `).join("");
+  bindCardActions();
 }
 
-window.openSurah = async (num, name, targetAyah = null) => {
-  $("#surahList").hidden = true;
-  $("#surahSearch").parentElement.hidden = true;
-  if ($("#bookmarkBanner")) $("#bookmarkBanner").hidden = true;
-  $("#surahReader").hidden = false;
-  $("#surahTitle").textContent = name;
-  $("#surahText").innerHTML = "جاري تحميل الآيات...";
-  if (!targetAyah) window.scrollTo({ top: 0, behavior: "smooth" });
-  try {
-    const res = await fetch(`${quranApi}/${num}`);
-    const data = await res.json();
-    const ayahs = data.data.ayahs.map(a => 
-      `<span id="ayah-${a.numberInSurah}">${a.text} <button onclick="saveBookmark(${num}, '${name}', ${a.numberInSurah})" title="اضغط لحفظ العلامة هنا" style="background:none;border:none;cursor:pointer;color:var(--accent,#2e7d6b);font-size:18px;font-family:inherit;">﴿${a.numberInSurah}﴾</button></span>`
-    ).join(" ");
-    $("#surahText").innerHTML = ayahs;
-    if (targetAyah) {
-      const el = $(`#ayah-${targetAyah}`);
-      if (el) {
-        el.style.backgroundColor = "rgba(46, 125, 107, 0.15)";
-        el.style.borderRadius = "6px";
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }
-  } catch (e) {
-    $("#surahText").innerHTML = "تعذّر تحميل الآيات.";
-  }
+function allDhikr() { return Object.values(dhikrData).flat(); }
+
+function bindCardActions() {
+  $$("[data-fav]").forEach(b => b.onclick = () => {
+    const id = b.dataset.fav;
+    favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+    localStorage.setItem("minaas-favs", JSON.stringify(favorites));
+    renderDhikr();
+    showToast(favorites.includes(id) ? "أُضيف إلى محفوظاتك ♥" : "أُزيل من محفوظاتك");
+  });
+  $$("[data-copy]").forEach(b => b.onclick = async () => {
+    const d = allDhikr().find(x => x.id === b.dataset.copy);
+    if (d) { await navigator.clipboard.writeText(d.text); showToast("تم نسخ الذكر"); }
+  });
+}
+
+if ($("#adhkarTabs")) {
+  $("#adhkarTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-kind]");
+    if (!b) return;
+    currentKind = b.dataset.kind;
+    $$(".tab").forEach(x => x.classList.toggle("active", x === b));
+    renderDhikr();
+  });
+}
+
+function renderFavorites() {
+  const list = $("#favoriteList");
+  if (!list) return;
+  const items = allDhikr().filter(d => favorites.includes(d.id));
+  list.innerHTML = items.length ? items.map(d => `
+    <article class="dhikr-card">
+      <div class="dhikr-text">${d.text}</div>
+      <div class="dhikr-meta"><span>التكرار: ${d.count}</span><button class="small-action saved" data-fav="${d.id}">إزالة ♥</button></div>
+    </article>
+  `).join("") : '<div class="empty-state">لم تحفظ أي ذكر بعد.<br>اضغط على ♡ بجانب أي ذكر لحفظه هنا.</div>';
+  $$("[data-fav]").forEach(b => b.onclick = () => {
+    favorites = favorites.filter(x => x !== b.dataset.fav);
+    localStorage.setItem("minaas-favs", JSON.stringify(favorites));
+    renderFavorites();
+  });
+}
+
+// المسبحة
+function updateCounter() {
+  if (!$("#counter")) return;
+  $("#counter").textContent = String(count).padStart(2, "0").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  $("#tasbihPhrase").textContent = phrases[phraseIndex];
+  localStorage.setItem("minaas-count", count);
+}
+if ($("#countBtn")) $("#countBtn").onclick = () => { count++; updateCounter(); if (count % 33 === 0) showToast("تقبّل الله ذكرك 🌿"); };
+if ($("#resetCount")) $("#resetCount").onclick = () => { count = 0; updateCounter(); showToast("تمت إعادة العدّ"); };
+if ($("#nextPhrase")) $("#nextPhrase").onclick = () => { phraseIndex = (phraseIndex + 1) % phrases.length; updateCounter(); };
+
+// المظهر والتاريخ
+function toggleTheme() { document.body.classList.toggle("dark"); localStorage.setItem("minaas-dark", document.body.classList.contains("dark")); }
+if ($("#themeToggle")) $("#themeToggle").onclick = toggleTheme;
+if ($("#themeTop")) $("#themeTop").onclick = toggleTheme;
+if (localStorage.getItem("minaas-dark") === "true") document.body.classList.add("dark");
+if ($("#todayDate")) $("#todayDate").textContent = new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+
+// ==========================================
+// 2. نظام التحدي اليومي (رحلة الصباح والمساء) والمكافأة
+// ==========================================
+let challengeQueue = [], challengeIndex = 0, challengeRem = 0, challengeType = "morning";
+
+window.startChallenge = (type = "morning") => {
+  challengeType = type;
+  challengeQueue = [...dhikrData[type]];
+  challengeIndex = 0;
+  challengeRem = challengeQueue[0].count;
+  renderChallengeModal();
 };
 
-if ($("#backToSurahs")) {
-  $("#backToSurahs").onclick = () => {
-    $("#surahReader").hidden = true;
-    $("#surahList").hidden = false;
-    $("#surahSearch").parentElement.hidden = false;
-    checkBookmark();
-  };
-}
+function renderChallengeModal() {
+  let modal = $("#challengeModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "challengeModal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(53,70,95,0.85);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;";
+    document.body.appendChild(modal);
+  }
+  modal.hidden = false;
 
-if ($("#surahSearch")) {
-  $("#surahSearch").oninput = (e) => {
-    const q = e.target.value.trim();
-    renderSurahList(allSurahs.filter(s => s.name.includes(q)));
-  };
-}
-
-initQuran();
+  // شاشة المكافأة عند إتمام التحدي
+  if (challengeIndex >= challengeQueue.length) {
+    const rewardSurah = challengeType === "morning" ? { num: 36, name: "سورة يس", desc: "هدية الصباح: اقرأ أول 20 آية من سورة يس لتنير يومك" } : { num: 67, name: "سورة الملك", desc: "هدية المساء: اقرأ سورة الملك المنجية قبل نومك" };
+    modal.innerHTML = `
+      <div style="background:var(--paper);max-width:500px;width:100%;border-radius:26px;padding:32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+        <div style="font-size:50px;margin-bottom:10px;">🌿✨</div>
