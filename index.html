@@ -35,6 +35,8 @@
         <button class="mobile-brand" data-view="home"><span class="brand-mark">م</span><strong>مِئناس</strong></button>
         <div class="topbar-note">مساحة صغيرة… لطمأنينة أكبر</div>
         <div class="top-actions">
+          <button class="icon-btn" id="notifyBtn" title="تفعيل التنبيهات">🔔 <span>التنبيهات</span></button>
+
           <button class="icon-btn" id="installBtn" hidden title="تثبيت مِئناس">⇩ <span>ثبّت التطبيق</span></button>
           <button class="icon-btn" id="themeTop" title="تغيير المظهر">◐</button>
         </div>
@@ -110,32 +112,54 @@
         </div>
       </section>
 
-      <section class="view" id="quran">
-        <div class="page-intro"><span class="eyebrow">نورٌ يُتلى</span><h1>القرآن الكريم</h1><p>اجعل للقرآن نصيباً من يومك، ولو بآيات قليلة.</p></div>
- <div id="quranContainer">
-  <div id="bookmarkBanner" hidden style="margin-bottom: 16px; padding: 14px 18px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid rgba(46,125,107,0.3); display: flex; justify-content: space-between; align-items: center;">
-    <span id="bookmarkText" style="font-weight: bold;"></span>
-    <button class="soft-btn" id="resumeBookmarkBtn">متابعة القراءة ←</button>
+<section class="view" id="quran">
+  <div class="page-intro" id="quranIntro">
+    <span class="eyebrow">نورٌ يُتلى</span>
+    <h1>القرآن الكريم</h1>
+    <p>اجعل للقرآن نصيباً من يومك، ولو بآيات قليلة.</p>
   </div>
-  <div style="margin-bottom: 16px;">
-    <input type="text" id="surahSearch" placeholder="ابحث عن اسم السورة..." style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.3); font-family: inherit; font-size: 16px; background: var(--surface, #fff); color: inherit;">
-  </div>
-  <div class="feature-grid" id="surahList">جاري تحميل السور...</div>
-  <div id="surahReader" hidden>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
-      <button class="soft-btn" id="backToSurahs">→ العودة لقائمة السور</button>
-      <span style="font-size: 14px; opacity: 0.8;">💡 اضغط على رقم أي آية لحفظها كعلامة</span>
+
+  <div id="quranMainView">
+    <div id="bookmarkBanner" hidden style="margin-bottom:16px;padding:14px 18px;border-radius:16px;background:var(--paper);border:1px solid #d5aabd;display:flex;justify-content:space-between;align-items:center;">
+      <span id="bookmarkText" style="font-weight:600;color:#3d5575;"></span>
+      <button class="soft-btn" id="resumeBookmarkBtn" style="background:#f0cbd9;color:#3d5575;font-weight:700;">متابعة القراءة ←</button>
     </div>
-    <article class="dhikr-card" style="padding: 24px;">
-      <h2 id="surahTitle" style="text-align: center; margin-bottom: 16px;"></h2>
-      <div id="surahText" style="font-size: 22px; line-height: 2.2; text-align: justify;"></div>
+    <input type="text" id="surahSearch" placeholder="ابحث عن اسم السورة..." style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);margin-bottom:18px;font-family:inherit;background:var(--paper);color:var(--ink);">
+    <div class="feature-grid" id="surahList">جاري تحميل السور...</div>
+  </div>
+
+  <div id="surahReader" hidden>
+    <div style="position:sticky;top:0;z-index:10;background:var(--cream);padding:12px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:18px;">
+      <button class="soft-btn" id="backToSurahs" style="background:#3d5575;color:#fff;">→ قائمة السور</button>
+      <strong id="surahTitle" style="font-family:'Amiri',serif;font-size:24px;color:#3d5575;"></strong>
+      <span style="font-size:11px;color:var(--muted);">المس الآية للتفسير</span>
+    </div>
+    <article class="dhikr-card" style="padding:26px;">
+      <div id="surahText" style="font-family:'Amiri',serif;font-size:26px;line-height:2.4;text-align:justify;"></div>
     </article>
   </div>
-</div>
 
- 
+  <div id="ayahModal" hidden style="position:fixed;inset:0;background:rgba(53,70,95,0.55);z-index:999;display:flex;align-items:flex-end;justify-content:center;">
+    <div style="background:var(--paper);width:100%;max-width:620px;border-radius:24px 24px 0 0;padding:24px;box-shadow:0 -8px 30px rgba(0,0,0,0.15);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong id="modalAyahTitle" style="font-family:'Amiri',serif;font-size:22px;color:#3d5575;"></strong>
+        <button id="closeAyahModal" style="background:#edf1f8;border:0;width:32px;height:32px;border-radius:50%;font-size:16px;">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="soft-btn" id="modalBookmarkBtn" style="background:#3d5575;color:#fff;">🔖 حفظ علامة وقوف</button>
+        <button class="soft-btn" onclick="setAyahColor('#fef08a')" style="background:#fef08a;color:#35465f;">أصفر</button>
+        <button class="soft-btn" onclick="setAyahColor('#d1fae5')" style="background:#d1fae5;color:#35465f;">أخضر</button>
+        <button class="soft-btn" onclick="setAyahColor('#fce7f3')" style="background:#fce7f3;color:#35465f;">وردي</button>
+        <button class="soft-btn" onclick="setAyahColor('')">إزالة اللون</button>
+      </div>
+      <div style="background:var(--cream);padding:15px;border-radius:14px;border:1px solid var(--line);max-height:200px;overflow-y:auto;">
+        <small style="color:#718fb8;font-weight:700;display:block;margin-bottom:6px;">التفسير الميسر:</small>
+        <p id="modalTafsirText" style="font-size:15px;line-height:1.8;margin:0;color:var(--ink);">جاري جلب التفسير...</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-      </section>
 
       <section class="view" id="favorites">
         <div class="page-intro"><span class="eyebrow">ما يلامس قلبك</span><h1>محفوظاتي</h1><p>الأذكار التي وضعتها في قائمتك لتعود إليها متى شئت.</p></div>
