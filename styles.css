@@ -488,3 +488,26 @@ body.dark .hijri-tip {
     height: 240px;
   }
 }
+/* ═══ مِئناس — إعدادات الإشعارات ═══ */
+.notif-settings{display:grid;gap:14px;max-width:600px;margin:0 auto}
+.notif-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;transition:.2s}
+.notif-card:hover{border-color:#718fb8;box-shadow:var(--shadow)}
+.notif-icon{font-size:32px;width:50px;height:50px;display:grid;place-items:center;background:var(--cream);border-radius:12px;flex-shrink:0}
+.notif-info{flex:1}
+.notif-info h3{font-family:'Amiri',serif;font-size:18px;color:#3d5575;margin:0 0 4px}
+body.dark .notif-info h3{color:#f1dce8}
+.notif-info p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.switch{position:relative;display:inline-block;width:50px;height:28px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.3s;border-radius:28px}
+.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background-color:white;transition:.3s;border-radius:50%}
+input:checked + .slider{background-color:#718fb8}
+input:checked + .slider:before{transform:translateX(22px)}
+.notif-status{margin-top:16px;padding:14px;border-radius:14px;text-align:center;font-size:13px}
+.status-ok{background:#d1fae5;color:#065f46}
+.status-err{background:#fee2e2;color:#991b1b}
+.status-warn{background:#fef3c7;color:#92400e}
+body.dark .status-ok{background:rgba(110,231,183,.2);color:#6ee7b7}
+body.dark .status-err{background:rgba(248,113,113,.2);color:#fca5a5}
+body.dark .status-warn{background:rgba(251,191,36,.2);color:#fcd34d}
+@media(max-width:760px){.notif-card{padding:14px}.notif-icon{width:44px;height:44px;font-size:28px}.notif-info h3{font-size:16px}}
