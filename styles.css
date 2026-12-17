@@ -591,3 +591,47 @@ body.dark .source-card h3{color:#f1dce8}
 .source-card b{color:#718fb8}
 
 @media(max-width:760px){.sunan-text,.duaa-text{font-size:20px}}
+/* ═══ مِئناس — مشغل الصوت + إصلاح التنقل ═══ */
+
+/* مشغل الصوت */
+.audio-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.audio-select {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+}
+.audio-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+
+/* إصلاح: الأقسام الجديدة تظهر صح */
+#prayerSection, #qiblaSection, #fastingSection, #tasksSection {
+  display: none;
+  padding: 38px 0 15px;
+  animation: fade .35s ease;
+}
+#prayerSection.active, #qiblaSection.active, #fastingSection.active, #tasksSection.active {
+  display: block;
+}
+
+@media(max-width:760px) {
+  .audio-controls {
+    grid-template-columns: 1fr;
+  }
+  #prayerSection, #qiblaSection, #fastingSection, #tasksSection {
+    padding-top: 23px;
+  }
+}
