@@ -5,3 +5,53 @@ body.dark{--ink:#e5eee8;--muted:#a2b3aa;--cream:#101e1a;--paper:#192b25;--line:#
 @media(max-width:1100px){.feature-grid{grid-template-columns:repeat(2,1fr)}.main{padding:0 4%}.hero-art{margin-left:0;width:230px}}
 @media(max-width:760px){.sidebar{display:none}.main{margin:0;padding:0 20px 95px}.topbar{height:65px}.mobile-brand{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--ink);font-family:'Amiri';font-size:22px}.mobile-brand .brand-mark{width:34px;height:34px;font-size:20px;border-color:var(--gold)}.topbar-note{display:none}.icon-btn{padding:8px 10px}.icon-btn span{display:none}.view{padding-top:23px}.hero{min-height:350px;padding:35px 25px}.hero-art{position:absolute;left:-75px;bottom:-85px;opacity:.42;transform:scale(.82)}.hero-copy{max-width:100%}.hero h1{font-size:48px}.hero p{font-size:12px;max-width:280px}.section-heading{margin:35px 0 16px}.section-heading h2,.page-intro h1{font-size:29px}.feature-grid{gap:10px}.feature-card{min-height:155px;padding:17px}.feature-title{font-size:15px}.feature-desc{font-size:10px;max-width:130px}.daily-quote{padding:17px;gap:10px}.daily-quote p{font-size:20px}.leaf-decoration{display:none}.mobile-nav{position:fixed;bottom:0;right:0;left:0;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:10}.mobile-nav button{border:0;background:none;color:#829087;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px}.mobile-nav button span{font-size:20px}.mobile-nav button.active{color:#718fb8;font-weight:700}body.dark .mobile-nav{background:rgba(44,59,81,.96)}body.dark .mobile-nav button.active{color:#e9c5d4}.tasbih-panel{padding:28px 15px}.dhikr-card{padding:17px}.dhikr-text{font-size:22px}.prayer-note{padding:20px 17px}.footer{margin-top:45px}}
 @media(max-width:380px){.main{padding-left:14px;padding-right:14px}.hero h1{font-size:42px}.feature-card{padding:14px}.feature-grid{gap:8px}}
+/* ═══ مِئناس — تحديث المصحف ═══ */
+.bm-banner{margin-bottom:16px;padding:14px 18px;border-radius:16px;background:var(--paper);border:1px solid #d5aabd;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#bmText{font-weight:600;color:#3d5575;font-size:13px}
+.bm-go{background:#f0cbd9;color:#3d5575;font-weight:700}
+#qSearch{width:100%;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);margin-bottom:18px;font-family:inherit;font-size:14px}
+.surah-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.surah-chip{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:13px 14px;text-align:right;color:var(--ink);display:grid;gap:3px;transition:.2s}
+.surah-chip:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#d5aabd}
+.sc-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#edf1f8;color:#718fb8;font-size:11px;font-weight:700}
+.sc-name{font-family:'Amiri',serif;font-size:19px;color:#3d5575}
+.sc-sub{font-size:10px;color:var(--muted)}
+body.dark .sc-name{color:#e4eafa}
+.reader-bar{position:sticky;top:0;z-index:10;background:var(--cream);padding:12px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;gap:8px}
+#qTitle{font-family:'Amiri',serif;font-size:26px;color:#3d5575}
+body.dark #qTitle{color:#e4eafa}
+.reader-hint{font-size:10px;color:var(--muted)}
+.rprog{height:4px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.rprog-fill{height:100%;width:0;background:linear-gradient(90deg,#718fb8,#f0cbd9);transition:width .15s}
+.mushaf{padding:28px}
+.basmala{text-align:center;font-family:'Amiri',serif;font-size:26px;color:#a56f88;margin-bottom:18px}
+#qText{font-family:'Amiri',serif;font-size:25px;line-height:2.5;text-align:justify}
+.ayah{cursor:pointer;border-radius:7px;padding:2px 5px;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ayah:hover{background:rgba(113,143,184,.12)}
+.ayah .an{font-size:14px;color:#a56f88;margin:0 5px;font-family:'IBM Plex Sans Arabic'}
+.hl-blue{background:#dbeafe}.hl-green{background:#d1fae5}.hl-pink{background:#fce7f3}.hl-yellow{background:#fef08a}
+body.dark .hl-blue{background:rgba(147,197,253,.24)}
+body.dark .hl-green{background:rgba(110,231,183,.22)}
+body.dark .hl-pink{background:rgba(249,168,212,.22)}
+body.dark .hl-yellow{background:rgba(253,224,71,.24)}
+.flash{animation:minaasFlash 2.2s ease}
+@keyframes minaasFlash{0%,60%{background:#fde047;box-shadow:0 0 0 6px rgba(253,224,71,.3)}100%{background:transparent}}
+.sheet-back{position:fixed;inset:0;background:rgba(53,70,95,.6);z-index:999;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s}
+.sheet{background:var(--paper);width:100%;max-width:620px;border-radius:26px 26px 0 0;padding:22px 22px 30px;max-height:88vh;overflow:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#shTitle{font-family:'Amiri',serif;font-size:20px;color:#3d5575}
+body.dark #shTitle{color:#f1dce8}
+#shClose{background:var(--line);border:0;width:32px;height:32px;border-radius:50%;font-size:15px;color:var(--ink)}
+.sheet-ayah{font-family:'Amiri',serif;font-size:22px;line-height:2;color:var(--ink);margin:0 0 14px}
+.sheet-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.sheet-label{font-size:11px;color:var(--muted);margin-bottom:8px}
+.sheet-dots{justify-content:center}
+.chip{background:#3d5575;color:#fff;border:0;padding:10px 14px;border-radius:11px;font-size:12px;font-weight:600}
+.chip.chip-main{background:#3d5575}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;transition:transform .2s}
+.dot:hover{transform:scale(1.18)}
+.dot-x{background:var(--paper);color:var(--muted);font-size:14px}
+.tafsir-box{background:var(--cream);padding:16px;border-radius:15px;border:1px solid var(--line);border-right:4px solid #718fb8}
+.tafsir-box small{color:#718fb8;font-weight:700;font-size:11px;display:block;margin-bottom:6px}
+#shTafsir{font-size:15px;line-height:1.9;margin:0;color:var(--ink)}
+@media(max-width:760px){#qText{font-size:22px}.surah-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
