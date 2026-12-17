@@ -991,7 +991,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
    addNavButtons();
 })();
 /* ═══════════════════════════════════════════════
-   مِئناس — نظام الإشعارات (نسخة مستقلة)
+   مِئناس — نظام الإشعارات (النسخة الكاملة)
    ═══════════════════════════════════════════════ */
 (function() {
   "use strict";
@@ -999,7 +999,242 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const $$ = s => document.querySelectorAll(s);
   const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   
-  // ... باقي كود الإشعارات ...
+  function showToast(msg) {
+    let t = $("#toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "toast"; t.className = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  
+  function dateKey(date) {
+    return date.toISOString().slice(0, 10);
+  }
+  
+  const DEFAULT_TASKS = ['قراءة وِرد القرآن', 'أذكار الصباح', 'أذكار المساء', '٣٣ تسبيحة', 'صلاة الضحى', 'دعاء قبل النوم'];
+  
+  function getTasks() {
+    const today = dateKey(new Date());
+    let tasks = JSON.parse(localStorage.getItem('minaas-tasks') || '{}');
+    if (!tasks[today]) {
+      tasks[today] = DEFAULT_TASKS.map(t => ({ text: t, done: false }));
+      localStorage.setItem('minaas-tasks', JSON.stringify(tasks));
+    }
+    return { tasks, today };
+  }
+  
+  function addNotificationButton() {
+    const topActions = document.querySelector('.top-actions');
+    if (!topActions) return;
+    if (document.getElementById('notifyBtnTop')) return;
+    const notifyBtn = document.createElement('button');
+    notifyBtn.className = 'icon-btn';
+    notifyBtn.id = 'notifyBtnTop';
+    notifyBtn.title = 'تفعيل التنبيهات';
+    notifyBtn.innerHTML = '🔔 <span>التنبيهات</span>';
+    topActions.insertBefore(notifyBtn, topActions.firstChild);
+    notifyBtn.onclick = requestNotificationPermission;
+  }
+  
+  function requestNotificationPermission() {
+    if (!('Notification' in window)) {
+      alert('متصفحك لا يدعم الإشعارات');
+      return;
+    }
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        showToast('تم تفعيل الإشعارات 🔔');
+        localStorage.setItem('minaas-notifications', 'enabled');
+        scheduleAllNotifications();
+        sendNotification('🔔 مِئناس', 'تم تفعيل الإشعارات بنجاح!');
+      } else {
+        showToast('تم رفض الإشعارات');
+        localStorage.setItem('minaas-notifications', 'disabled');
+      }
+    });
+  }
+  
+  function sendNotification(title, body) {
+    if (Notification.permission !== 'granted') return;
+    try {
+      new Notification(title, {
+        body: body,
+        icon: 'icon-192.png',
+        badge: 'icon-192.png',
+        vibrate: [200, 100, 200],
+        tag: 'minaas-notification'
+      });
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    } catch (e) { console.error('Notification error:', e); }
+  }
+  
+  function schedulePrayerNotifications() {
+    const settings = JSON.parse(localStorage.getItem('minaas-notif-settings') || '{}');
+    if (settings.adhan === false) return;
+    const savedTimings = localStorage.getItem('minaas-prayer-timings');
+    if (!savedTimings) return;
+    const prayerTimings = JSON.parse(savedTimings);
+    const names = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const toMinutes = (time) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+    Object.keys(names).forEach(key => {
+      const prayerTime = prayerTimings[key];
+      if (!prayerTime) return;
+      const prayerMinutes = toMinutes(prayerTime);
+      const diff = prayerMinutes - currentMinutes;
+      if (diff > 0 && diff <= 10) {
+        setTimeout(() => sendNotification(`🕌 حان وقت ${names[key]} قريباً`, `تجهّز للصلاة — باقي ${AR(Math.round(diff))} دقائق`), diff * 60 * 1000);
+      }
+      if (diff >= 0 && diff < 1) {
+        setTimeout(() => sendNotification(`🕌 حان وقت صلاة ${names[key]}`, 'الله أكبر — حيّ على الصلاة'), diff * 60 * 1000);
+      }
+    });
+  }
+  
+  function scheduleAdhkarNotifications() {
+    const settings = JSON.parse(localStorage.getItem('minaas-notif-settings') || '{}');
+    const now = new Date();
+    const hour = now.getHours();
+    const today = now.toDateString();
+    if (settings.morning !== false && hour >= 7 && hour < 9) {
+      const morningKey = `minaas-morning-${today}`;
+      if (!localStorage.getItem(morningKey)) {
+        setTimeout(() => { sendNotification('☀️ أذكار الصباح', 'ابدأ يومك بذكر الله'); localStorage.setItem(morningKey, 'sent'); }, (9 - hour) * 60 * 60 * 1000);
+      }
+    }
+    if (settings.evening !== false && hour >= 16 && hour < 18) {
+      const eveningKey = `minaas-evening-${today}`;
+      if (!localStorage.getItem(eveningKey)) {
+        setTimeout(() => { sendNotification('🌙 أذكار المساء', 'حصّن نفسك بذكر الله'); localStorage.setItem(eveningKey, 'sent'); }, (18 - hour) * 60 * 60 * 1000);
+      }
+    }
+  }
+  
+  function scheduleTaskNotifications() {
+    const settings = JSON.parse(localStorage.getItem('minaas-notif-settings') || '{}');
+    if (settings.tasks === false) return;
+    const { tasks, today } = getTasks();
+    const list = tasks[today];
+    if (!list || list.length === 0) return;
+    const uncompleted = list.filter(t => !t.done);
+    if (uncompleted.length === 0) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour >= 20 && hour < 22) {
+      const taskKey = `minaas-tasks-${today}`;
+      if (!localStorage.getItem(taskKey)) {
+        setTimeout(() => { sendNotification('✓ مهام اليوم', `عندك ${AR(uncompleted.length)} مهام متبقية`); localStorage.setItem(taskKey, 'sent'); }, (22 - hour) * 60 * 60 * 1000);
+      }
+    }
+  }
+  
+  function scheduleAllNotifications() {
+    if (localStorage.getItem('minaas-notifications') !== 'enabled') return;
+    schedulePrayerNotifications();
+    scheduleAdhkarNotifications();
+    scheduleTaskNotifications();
+  }
+  
+  function buildNotificationSettings() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    if (document.getElementById('notificationSection')) {
+      $$('.view').forEach(v => v.classList.remove('active'));
+      $('#notificationSection').classList.add('active');
+      return;
+    }
+    const section = document.createElement('section');
+    section.className = 'view active';
+    section.id = 'notificationSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">التنبيهات والإشعارات</span>
+        <h1>إعدادات التنبيهات</h1>
+        <p>تحكّم في الإشعارات التي تصلك.</p>
+      </div>
+      <div class="notif-settings">
+        <div class="notif-card">
+          <div class="notif-icon">🕌</div>
+          <div class="notif-info"><h3>إشعارات الأذان</h3><p>تنبيه قبل الأذان بـ 10 دقائق وعند وقت الصلاة</p></div>
+          <label class="switch"><input type="checkbox" id="notifAdhan" checked><span class="slider"></span></label>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon">☀️</div>
+          <div class="notif-info"><h3>أذكار الصباح</h3><p>تذكير يومي بين 7-9 صباحاً</p></div>
+          <label class="switch"><input type="checkbox" id="notifMorning" checked><span class="slider"></span></label>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon">🌙</div>
+          <div class="notif-info"><h3>أذكار المساء</h3><p>تذكير يومي بين 4-6 مساءً</p></div>
+          <label class="switch"><input type="checkbox" id="notifEvening" checked><span class="slider"></span></label>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon">✓</div>
+          <div class="notif-info"><h3>تذكير المهام</h3><p>تنبيه بالمهام المتبقية في المساء</p></div>
+          <label class="switch"><input type="checkbox" id="notifTasks" checked><span class="slider"></span></label>
+        </div>
+        <button class="primary-btn" id="testNotifBtn" style="margin-top:20px;width:100%">🔔 اختبار إشعار</button>
+        <div class="notif-status" id="notifStatus"></div>
+      </div>`;
+    main.appendChild(section);
+    const settings = JSON.parse(localStorage.getItem('minaas-notif-settings') || '{}');
+    $('#notifAdhan').checked = settings.adhan !== false;
+    $('#notifMorning').checked = settings.morning !== false;
+    $('#notifEvening').checked = settings.evening !== false;
+    $('#notifTasks').checked = settings.tasks !== false;
+    const status = $('#notifStatus');
+    if (Notification.permission === 'granted') status.innerHTML = '<div class="status-ok">✓ الإشعارات مفعّلة</div>';
+    else if (Notification.permission === 'denied') status.innerHTML = '<div class="status-err">✗ الإشعارات مرفوضة — فعّلها من إعدادات المتصفح</div>';
+    else status.innerHTML = '<div class="status-warn">⚠ لم تُفعَّل بعد — اضغط الزر في الأعلى</div>';
+    $('#notifAdhan').onchange = (e) => saveNotifSetting('adhan', e.target.checked);
+    $('#notifMorning').onchange = (e) => saveNotifSetting('morning', e.target.checked);
+    $('#notifEvening').onchange = (e) => saveNotifSetting('evening', e.target.checked);
+    $('#notifTasks').onchange = (e) => saveNotifSetting('tasks', e.target.checked);
+    $('#testNotifBtn').onclick = () => {
+      if (Notification.permission !== 'granted') { requestNotificationPermission(); return; }
+      sendNotification('🔔 مِئناس — اختبار', 'الإشعارات تعمل بنجاح!');
+      showToast('تم إرسال إشعار تجريبي');
+    };
+  }
+  
+  function saveNotifSetting(key, value) {
+    const settings = JSON.parse(localStorage.getItem('minaas-notif-settings') || '{}');
+    settings[key] = value;
+    localStorage.setItem('minaas-notif-settings', JSON.stringify(settings));
+    showToast('تم حفظ الإعدادات ✓');
+  }
+  
+  function addSettingsButton() {
+    const sideNav = document.querySelector('.side-nav');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (!sideNav || !mobileNav) return;
+    if (document.querySelector('[data-view="notifications"]')) return;
+    const btn = document.createElement('button');
+    btn.className = 'nav-item';
+    btn.dataset.view = 'notifications';
+    btn.innerHTML = '<span>🔔</span> التنبيهات';
+    sideNav.appendChild(btn);
+    const mobileBtn = document.createElement('button');
+    mobileBtn.dataset.view = 'notifications';
+    mobileBtn.innerHTML = '<span>🔔</span>التنبيهات';
+    mobileNav.appendChild(mobileBtn);
+    function openNotif() {
+      $$('.view').forEach(v => v.classList.remove('active'));
+      $$('[data-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mobileBtn.classList.add('active');
+      buildNotificationSettings();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    btn.onclick = openNotif;
+    mobileBtn.onclick = openNotif;
+  }
   
   addNotificationButton();
   addSettingsButton();
