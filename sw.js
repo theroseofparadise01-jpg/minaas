@@ -1,45 +1,116 @@
-const CACHE_NAME = "minaas-static-v1";
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js"
+/* ═══ مِئناس — Service Worker ═══ */
+const VERSION = 'minaas-v3';
+const STATIC_CACHE = VERSION + '-static';
+const DATA_CACHE = VERSION + '-data';
+const AUDIO_CACHE = VERSION + '-audio';
+
+const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './app.js',
+  './styles.css',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .catch(error => console.warn("تعذر تخزين بعض ملفات مِئناس:", error))
+/* ── 1) التثبيت ── */
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(STATIC_CACHE).then(function (c) {
+      return c.addAll(STATIC_ASSETS);
+    }).then(function () {
+      return self.skipWaiting();
+    })
   );
-  self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
-    )
+/* ── 2) التنشيط (حذف الكاش القديم) ── */
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k.indexOf(VERSION) !== 0; })
+            .map(function (k) { return caches.delete(k); })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
+/* ── 3) اعتراض الطلبات ── */
+self.addEventListener('fetch', function (e) {
+  var url = e.request.url;
 
-  // لا نعترض طلبات القرآن والتفسير الخارجية؛ نتركها تصل إلى مصدر البيانات مباشرة.
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // أ) ملفات الموقع الأساسية ← Cache First
+  if (url.indexOf(self.location.origin) === 0 && STATIC_ASSETS.some(function (a) {
+    return url.indexOf(a.replace('./', '')) > -1;
+  })) {
+    e.respondWith(
+      caches.match(e.request).then(function (r) {
+        return r || fetch(e.request).then(function (resp) {
+          var copy = resp.clone();
+          caches.open(STATIC_CACHE).then(function (c) { c.put(e.request, copy); });
+          return resp;
+        });
+      })
+    );
+    return;
+  }
 
-  event.respondWith(
-    fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() =>
-      caches.match(request).then(cached => cached || caches.match("./index.html"))
-    )
-  );
+  // ب) القرآن والتفسير ← Network First + Cache Fallback
+  if (url.indexOf('api.alquran.cloud') > -1) {
+    e.respondWith(
+      fetch(e.request).then(function (resp) {
+        var copy = resp.clone();
+        caches.open(DATA_CACHE).then(function (c) { c.put(e.request, copy); });
+        return resp;
+      }).catch(function () {
+        return caches.match(e.request).then(function (r) {
+          return r || new Response('{"error":"offline"}', {
+            headers: { 'Content-Type': 'application/json' }
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  // ج) المواقيت والتاريخ الهجري ← Network First + Cache Fallback
+  if (url.indexOf('api.aladhan.com') > -1) {
+    e.respondWith(
+      fetch(e.request).then(function (resp) {
+        var copy = resp.clone();
+        caches.open(DATA_CACHE).then(function (c) { c.put(e.request, copy); });
+        return resp;
+      }).catch(function () {
+        return caches.match(e.request);
+      })
+    );
+    return;
+  }
+
+  // د) الصوت (القرآن + الأذان) ← Cache First (لأنها كبيرة)
+  if (url.indexOf('cdn.islamic.network') > -1 || url.indexOf('islamcan.com') > -1) {
+    e.respondWith(
+      caches.open(AUDIO_CACHE).then(function (c) {
+        return c.match(e.request).then(function (r) {
+          if (r) return r;
+          return fetch(e.request).then(function (resp) {
+            var copy = resp.clone();
+            c.put(e.request, copy);
+            return resp;
+          });
+        });
+      })
+    );
+    return;
+  }
+});
+
+/* ── 4) رسائل من التطبيق ── */
+self.addEventListener('message', function (e) {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
