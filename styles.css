@@ -530,3 +530,7 @@ body.dark .adhkar-text{color:#e4eafa}
 .count-btn{display:flex;align-items:center;gap:6px;font-weight:600}
 .count-display{font-size:14px;color:#718fb8}
 @media(max-width:760px){.adhkar-text{font-size:20px}.adhkar-tabs{gap:6px}.adhkar-tab{padding:8px 12px;font-size:12px}}
+/* ═══ إصلاح: النوافذ تسكر صح ═══ */
+[hidden]{display:none!important}
+.sheet-back{display:flex!important}
+.sheet-back[hidden]{display:none!important}
