@@ -1480,3 +1480,53 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   /* ── التهيئة ── */
   addAdhkarNavButton();
 })();
+/* ═══ مِئناس — إصلاح التفسير + ضمان الإغلاق ═══ */
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const QAPI = "https://api.alquran.cloud/v1";
+
+  // 1) نضمن إن زر الإغلاق يشتغل حتى لو الـ sheet قديم
+  function bindClose(){
+    const x = $("#shClose");
+    if (x) x.onclick = () => { const s = $("#qSheet"); if (s) s.hidden = true; };
+    const s = $("#qSheet");
+    if (s) s.addEventListener("click", e => { if (e.target.id === "qSheet") s.hidden = true; });
+  }
+  bindClose();
+
+  // 2) نجلب التفسير آية-آية (أضمن من جلب السورة كاملة)
+  async function loadTafsir(surah, ayah){
+    const box = $("#shTafsir"); if (!box) return;
+    box.textContent = "جاري جلب التفسير...";
+    try {
+      const r = await fetch(`${QAPI}/ayah/${surah}:${ayah}/ar.muyassar`);
+      const j = await r.json();
+      box.textContent = (j.data && j.data.text) ? j.data.text : "التفسير غير متاح.";
+    } catch(e){ box.textContent = "تعذّر جلب التفسير — تحقّق من الإنترنت."; }
+  }
+
+  // 3) لما تفتح أي سورة، نحمّل التفسير عند الضغط على الآية
+  document.addEventListener("click", e => {
+    const ay = e.target.closest(".ayah");
+    if (!ay) return;
+    // نأخذ رقم السورة من العنصر الأب أو من المتغير العام
+    const surahNum = window.curSurah || ay.closest("#surahReader")?.dataset?.s;
+    const ayahNum = +ay.dataset.a;
+    if (surahNum) setTimeout(() => loadTafsir(surahNum, ayahNum), 60);
+  }, true);
+
+  // 4) نخلي رقم السورة متاح (نقرأه من عنوان السورة)
+  const titleEl = $("#qTitle");
+  if (titleEl){
+    const mo = new MutationObserver(() => {
+      const s = window.surahs && window.surahs.find(x => x.name === titleEl.textContent);
+      if (s) window.curSurah = s.number;
+    });
+    mo.observe(titleEl, {childList:true, characterData:true, subtree:true});
+  }
+
+  // 5) إعادة ربط كل دقيقة (لو الصفحة اتبنت متأخر)
+  setInterval(bindClose, 2000);
+})();
