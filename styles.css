@@ -534,3 +534,24 @@ body.dark .adhkar-text{color:#e4eafa}
 [hidden]{display:none!important}
 .sheet-back{display:flex!important}
 .sheet-back[hidden]{display:none!important}
+/* ═══ مِئناس — الترقية (زاد اليوم + آية + اقتراح) ═══ */
+.zad-card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;margin:20px 0;box-shadow:var(--shadow)}
+.zad-card h2{font-family:'Amiri',serif;font-size:26px;color:#3d5575;margin:0 0 12px}
+body.dark .zad-card h2{color:#f1dce8}
+.zad-p{font-size:15px;line-height:2;color:var(--ink);margin:0 0 12px}
+.zad-box{background:var(--cream);border:1px solid var(--line);border-right:4px solid #d5b995;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.zad-box b{display:block;font-size:12px;color:#a56f88;margin-bottom:4px}
+.zad-box p{margin:0;font-size:15px;line-height:1.9;font-family:'Amiri',serif}
+.zad-r{border-right-color:#3d5575}
+.zad-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.ma-ayah{font-family:'Amiri',serif;font-size:24px;line-height:2.2;text-align:center;color:#435b7c}
+body.dark .ma-ayah{color:#e4eafa}
+.ma-ref{font-size:13px;color:#a56f88;font-family:'IBM Plex Sans Arabic',sans-serif}
+.suggest-card{display:flex;align-items:center;gap:14px;background:linear-gradient(140deg,#e8f0fa,#f9edf2);border:1px solid var(--line);border-radius:20px;padding:18px 22px;margin:18px 0;flex-wrap:wrap}
+body.dark .suggest-card{background:linear-gradient(140deg,#344763,#594455)}
+.sg-ic{font-size:34px}
+.suggest-card b{display:block;font-size:17px;color:#3d5575}
+body.dark .suggest-card b{color:#f1dce8}
+.suggest-card small{font-size:12px;color:var(--muted)}
+.suggest-card .primary-btn{margin:0;margin-inline-start:auto}
+@media(max-width:760px){.zad-card{padding:18px}.ma-ayah{font-size:21px}}
