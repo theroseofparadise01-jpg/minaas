@@ -1975,3 +1975,155 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   /* ═══ التهيئة ═══ */
   addNav();
 })();
+/* ═══ مِئناس — نظام التثبيت (PWA) ═══ */
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var deferredPrompt = null;
+
+  function showToast(msg) {
+    var t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(window.__mToast);
+    window.__mToast = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ── 1) التقاط حدث التثبيت ── */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var btn = $('#installBtn');
+    if (btn) {
+      btn.hidden = false;
+      btn.innerHTML = '⇩ <span>ثبّت التطبيق</span>';
+      btn.onclick = doInstall;
+    }
+    showToast('💡 يمكنك تثبيت مِئناس كتطبيق!');
+  });
+
+  /* ── 2) تنفيذ التثبيت ── */
+  function doInstall() {
+    if (!deferredPrompt) {
+      showManualInstructions();
+      return;
+    }
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function (result) {
+      if (result.outcome === 'accepted') {
+        showToast('🎉 تم تثبيت مِئناس بنجاح!');
+        var btn = $('#installBtn');
+        if (btn) btn.hidden = true;
+      } else {
+        showToast('تم إلغاء التثبيت');
+      }
+      deferredPrompt = null;
+    });
+  }
+
+  /* ── 3) تعليمات يدوية (لآيفون) ── */
+  function showManualInstructions() {
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var modal = document.createElement('div');
+    modal.className = 'install-modal';
+    modal.innerHTML = `
+      <div class="install-content">
+        <div class="install-icon">📲</div>
+        <h2>ثبّت مِئناس على جهازك</h2>
+        ${isIOS ? `
+          <div class="install-steps">
+            <div class="step"><b>1.</b> اضغط زر <b>المشاركة</b> <span class="share-icon">⬆️</span> في Safari</div>
+            <div class="step"><b>2.</b> اختر <b>«إضافة إلى الشاشة الرئيسية»</b></div>
+            <div class="step"><b>3.</b> اضغط <b>«إضافة»</b> في الأعلى</div>
+          </div>
+          <p class="install-note">💡 على الآيفون، افتح الموقع من <b>Safari</b> وليس Chrome.</p>
+        ` : `
+          <div class="install-steps">
+            <div class="step"><b>1.</b> افتح القائمة <span class="share-icon">⋮</span> في Chrome</div>
+            <div class="step"><b>2.</b> اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b></div>
+            <div class="step"><b>3.</b> اضغط <b>«تثبيت»</b></div>
+          </div>
+        `}
+        <button class="primary-btn" id="closeInstall">تمام ✓</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    $('#closeInstall').onclick = function () { modal.remove(); };
+    modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
+  }
+
+  /* ── 4) عند التثبيت بنجاح ── */
+  window.addEventListener('appinstalled', function () {
+    showToast('✓ مِئناس الآن على شاشتك! 🌟');
+    deferredPrompt = null;
+    var btn = $('#installBtn');
+    if (btn) btn.hidden = true;
+  });
+
+  /* ── 5) إذا التطبيق مثبّت أصلاً ← أخفِ الزر ── */
+  function checkInstalled() {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                       window.navigator.standalone === true;
+    if (isStandalone) {
+      var btn = $('#installBtn');
+      if (btn) btn.hidden = true;
+      document.body.classList.add('installed');
+    }
+  }
+  checkInstalled();
+  window.addEventListener('beforeunload', checkInstalled);
+
+  /* ── 6) إضافة زر «تثبيت» في القائمة الجانبية ── */
+  function addInstallButton() {
+    var sideNav = document.querySelector('.side-nav');
+    if (!sideNav || document.querySelector('.install-side-btn')) return;
+    var btn = document.createElement('button');
+    btn.className = 'nav-item install-side-btn';
+    btn.innerHTML = '<span>📲</span> ثبّت التطبيق';
+    sideNav.appendChild(btn);
+    btn.onclick = function () {
+      if (deferredPrompt) doInstall();
+      else showManualInstructions();
+    };
+  }
+
+  /* ── 7) شريط تنبيه في الأعلى (للموبايل) ── */
+  function showInstallBanner() {
+    if (localStorage.getItem('minaas-install-dismissed')) return;
+    if (window.matchMedia('(display-mode: standalone)').matches) return;
+    var main = document.querySelector('.main');
+    if (!main) return;
+    var banner = document.createElement('div');
+    banner.className = 'install-banner';
+    banner.innerHTML = `
+      <span>📲 ثبّت مِئناس للوصول السريع بدون إنترنت</span>
+      <button class="install-banner-btn" id="bannerInstall">تثبيت</button>
+      <button class="install-banner-close" id="bannerClose">✕</button>
+    `;
+    main.insertBefore(banner, main.firstChild);
+    $('#bannerInstall').onclick = function () {
+      if (deferredPrompt) doInstall();
+      else showManualInstructions();
+    };
+    $('#bannerClose').onclick = function () {
+      banner.remove();
+      localStorage.setItem('minaas-install-dismissed', 'yes');
+    };
+  }
+
+  /* ── 8) العمل بدون إنترنت ── */
+  window.addEventListener('online', function () { showToast('✓ عاد الإنترنت'); });
+  window.addEventListener('offline', function () { showToast('📴 بدون إنترنت — الأذكار متاحة'); });
+
+  /* ── التهيئة ── */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      addInstallButton();
+      setTimeout(showInstallBanner, 3000);
+    });
+  } else {
+    addInstallButton();
+    setTimeout(showInstallBanner, 3000);
+  }
+})();
