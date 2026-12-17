@@ -55,3 +55,436 @@ body.dark #shTitle{color:#f1dce8}
 .tafsir-box small{color:#718fb8;font-weight:700;font-size:11px;display:block;margin-bottom:6px}
 #shTafsir{font-size:15px;line-height:1.9;margin:0;color:var(--ink)}
 @media(max-width:760px){#qText{font-size:22px}.surah-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+/* ═══ مِئناس — الأقسام الجديدة ═══ */
+
+/* المواقيت */
+.prayer-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.next-prayer-card {
+  background: linear-gradient(140deg, #3d5575, #1c594c);
+  color: #fff;
+  border-radius: 24px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.next-prayer-card small {
+  color: #f0cbd9;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.next-prayer-card h2 {
+  font-family: 'Amiri', serif;
+  font-size: 38px;
+  margin: 6px 0;
+}
+
+.countdown {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #f0cbd9;
+  font-variant-numeric: tabular-nums;
+}
+
+.city-line {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #d1dced;
+}
+
+.prayer-times-list {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+
+.prayer-time {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-radius: 13px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.prayer-time:nth-child(odd) {
+  background: var(--cream);
+}
+
+.prayer-time.next {
+  background: #f0cbd9 !important;
+  color: #3d5575;
+  font-weight: 700;
+}
+
+.prayer-name {
+  flex: 1;
+}
+
+.prayer-time-val {
+  font-weight: 600;
+}
+
+.adhan-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 20px;
+}
+
+.adhan-title {
+  font-family: 'Amiri', serif;
+  font-size: 20px;
+  color: #3d5575;
+  margin-bottom: 12px;
+}
+
+.adhan-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: inherit;
+  margin-bottom: 12px;
+}
+
+.adhan-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.switch-line {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* القبلة */
+.qibla-stage {
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.qibla-dial {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 20px auto;
+  display: grid;
+  place-items: center;
+}
+
+.qibla-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
+}
+
+.qibla-ring.inner {
+  inset: 38px;
+  border-style: solid;
+  border-color: #e6eaf2;
+}
+
+.qibla-dial.locked .qibla-ring {
+  border-color: #6ee7b7;
+  box-shadow: 0 0 40px rgba(110, 231, 183, .4);
+  border-style: solid;
+}
+
+.qibla-needle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: 18px;
+  transition: transform .18s cubic-bezier(.2, .9, .3, 1.2);
+  font-size: 34px;
+}
+
+.qibla-center {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #7898c2, #3d5575);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  box-shadow: 0 12px 28px #718fb82b;
+}
+
+.qibla-dial.locked .qibla-center {
+  background: linear-gradient(145deg, #6ee7b7, #1c594c);
+}
+
+.qibla-degree {
+  font-family: 'Amiri', serif;
+  font-size: 28px;
+  color: #3d5575;
+}
+
+.qibla-status {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 18px;
+  min-height: 22px;
+}
+
+.qibla-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.qibla-note {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 22px;
+  line-height: 1.9;
+}
+
+/* الصيام */
+.fast-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fast-stat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+
+.fast-stat b {
+  display: block;
+  font-size: 32px;
+  color: #718fb8;
+  font-family: 'Amiri', serif;
+}
+
+.fast-stat small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hijri-card {
+  background: linear-gradient(140deg, #e8f0fa, #f9edf2);
+  border-radius: 24px;
+  padding: 26px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+body.dark .hijri-card {
+  background: linear-gradient(140deg, #344763, #594455);
+}
+
+.hijri-date {
+  font-family: 'Amiri', serif;
+  font-size: 30px;
+  color: #3d5575;
+}
+
+body.dark .hijri-date {
+  color: #f1dce8;
+}
+
+.hijri-tip {
+  font-size: 13px;
+  color: #53665c;
+  margin: 10px 0 16px;
+  line-height: 1.9;
+}
+
+body.dark .hijri-tip {
+  color: #c3d4ca;
+}
+
+#fastToggle.done {
+  background: #1c594c;
+  color: #fff;
+}
+
+.fast-month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 7px;
+}
+
+.fast-day {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fast-day.suggested {
+  border-color: #d5b995;
+}
+
+.fast-day.fasted {
+  background: linear-gradient(145deg, #7898c2, #3d5575);
+  color: #fff;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+/* المهام */
+.task-ring-wrap {
+  position: relative;
+  width: 170px;
+  margin: 0 auto 22px;
+}
+
+.task-ring {
+  width: 170px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 11;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: #718fb8;
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .6s ease;
+}
+
+.task-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.task-ring-label b {
+  font-family: 'Amiri', serif;
+  font-size: 34px;
+  color: #3d5575;
+}
+
+.task-ring-label small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.task-add {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.task-add input {
+  flex: 1;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.task-list {
+  display: grid;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.task-item:hover {
+  border-color: #718fb8;
+}
+
+.task-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #fff;
+}
+
+.task-item.done .task-check {
+  background: #1c594c;
+  border-color: #1c594c;
+}
+
+.task-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.task-item.done .task-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-delete {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media(max-width: 760px) {
+  .prayer-grid {
+    grid-template-columns: 1fr;
+  }
+  .qibla-dial {
+    width: 240px;
+    height: 240px;
+  }
+}
