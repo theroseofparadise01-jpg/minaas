@@ -555,3 +555,39 @@ body.dark .suggest-card b{color:#f1dce8}
 .suggest-card small{font-size:12px;color:var(--muted)}
 .suggest-card .primary-btn{margin:0;margin-inline-start:auto}
 @media(max-width:760px){.zad-card{padding:18px}.ma-ayah{font-size:21px}}
+/* ═══ مِئناس — السنن + أدعية + مصادر ═══ */
+.sunan-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.sunan-tab{border:1px solid var(--line);background:var(--paper);padding:10px 16px;border-radius:30px;color:var(--muted);font-size:13px;transition:.2s}
+.sunan-tab:hover{border-color:#718fb8;color:var(--ink)}
+.sunan-tab.active{background:#3d5575;color:#fff;border-color:#3d5575}
+.sunan-list{display:grid;gap:14px}
+.sunan-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;transition:.2s}
+.sunan-card:hover{box-shadow:var(--shadow);border-color:#718fb8}
+.sunan-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sunan-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#edf1f8;color:#718fb8;font-size:12px;font-weight:700}
+.sunan-head h3{font-family:'Amiri',serif;font-size:19px;color:#3d5575;margin:0;flex:1}
+body.dark .sunan-head h3{color:#f1dce8}
+.sunan-text{font-size:15px;line-height:1.9;color:var(--ink);margin:0 0 10px}
+.sunan-source{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+.duaa-list{display:grid;gap:14px}
+.duaa-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;transition:.2s}
+.duaa-card:hover{box-shadow:var(--shadow);border-color:#718fb8}
+.duaa-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.duaa-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#edf1f8;color:#718fb8;font-size:12px;font-weight:700}
+.duaa-head h3{font-family:'Amiri',serif;font-size:19px;color:#3d5575;margin:0;flex:1}
+body.dark .duaa-head h3{color:#f1dce8}
+.duaa-text{font-family:'Amiri',serif;font-size:22px;line-height:2;color:#435b7c;margin:0 0 10px;text-align:center}
+body.dark .duaa-text{color:#e4eafa}
+.duaa-source{font-size:12px;color:var(--muted);margin-bottom:10px}
+.duaa-copy{border:1px solid var(--line);background:transparent;color:#52665d;padding:8px 14px;border-radius:10px;font-size:12px;cursor:pointer;transition:.2s}
+.duaa-copy:hover{background:var(--cream);border-color:#718fb8}
+
+.sources-list{display:grid;gap:14px}
+.source-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.source-card h3{font-family:'Amiri',serif;font-size:20px;color:#3d5575;margin:0 0 10px}
+body.dark .source-card h3{color:#f1dce8}
+.source-card p{font-size:14px;line-height:1.8;color:var(--ink);margin:0 0 6px}
+.source-card b{color:#718fb8}
+
+@media(max-width:760px){.sunan-text,.duaa-text{font-size:20px}}
