@@ -401,4 +401,592 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
           <option value="https://www.islamcan.com/audio/adhan/azan2.mp3">الشيخ علي ملا — المسجد الحرام</option>
           <option value="https://www.islamcan.com/audio/adhan/azan1.mp3">الشيخ عبد الباسط — المسجد النبوي</option>
           <option value="https://www.islamcan.com/audio/adhan/azan3.mp3">الشيخ رفعت — أذان مصري</option>
-          <option value="https://www.islamcan
+          <option value="https://www.islamcan.com/audio/adhan/azan4.mp3">الشيخ الطبلاوي</option>
+        </select>
+        <div class="adhan-controls">
+          <button class="soft-btn" id="adhanPlay">▶ تشغيل الآن</button>
+          <button class="soft-btn" id="adhanStop">⏹ إيقاف</button>
+          <label class="switch-line">
+            <input type="checkbox" id="autoAdhan">
+            <span>تشغيل تلقائي عند الأذان</span>
+          </label>
+        </div>
+        <audio id="adhanAudio" preload="none"></audio>
+      </div>
+    `;
+    
+    main.appendChild(section);
+    
+    loadPrayerTimes();
+    
+    $('#adhanPlay').onclick = playAdhan;
+    $('#adhanStop').onclick = stopAdhan;
+    $('#adhanSelect').onchange = (e) => {
+      localStorage.setItem('minaas-adhan', e.target.value);
+      $('#adhanAudio').src = e.target.value;
+    };
+    
+    const savedAdhan = localStorage.getItem('minaas-adhan');
+    if (savedAdhan) {
+      $('#adhanSelect').value = savedAdhan;
+      $('#adhanAudio').src = savedAdhan;
+    }
+  }
+  
+  async function loadPrayerTimes() {
+    try {
+      let lat = 32.8872, lng = 13.1913, city = 'طرابلس، ليبيا';
+      
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lat = pos.coords.latitude;
+            lng = pos.coords.longitude;
+            fetch(`${ADHAN_API}/reverseGeocode?latitude=${lat}&longitude=${lng}`)
+              .then(r => r.json())
+              .then(j => {
+                city = j.data.address.city || 'موقعك';
+                fetchTimings(lat, lng, city);
+              })
+              .catch(() => fetchTimings(lat, lng, city));
+          },
+          () => fetchTimings(lat, lng, city),
+          { timeout: 5000 }
+        );
+      } else {
+        fetchTimings(lat, lng, city);
+      }
+    } catch (e) {
+      $('#prayerTimesList').innerHTML = '<div class="empty-state">تعذّر جلب المواقيت</div>';
+    }
+  }
+  
+  async function fetchTimings(lat, lng, city) {
+    try {
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yy = today.getFullYear();
+      
+      const res = await fetch(`${ADHAN_API}/timings/${dd}-${mm}-${yy}?latitude=${lat}&longitude=${lng}&method=5`);
+      const data = await res.json();
+      prayerTimings = data.data.timings;
+      
+      $('#cityName').textContent = city;
+      renderPrayerTimes();
+      startCountdown();
+    } catch (e) {
+      $('#prayerTimesList').innerHTML = '<div class="empty-state">تعذّر جلب المواقيت</div>';
+    }
+  }
+  
+  function renderPrayerTimes() {
+    const names = {
+      Fajr: 'الفجر',
+      Sunrise: 'الشروق',
+      Dhuhr: 'الظهر',
+      Asr: 'العصر',
+      Maghrib: 'المغرب',
+      Isha: 'العشاء'
+    };
+    
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    
+    const toMinutes = (time) => {
+      const [h, m] = time.split(':').map(Number);
+      return h * 60 + m;
+    };
+    
+    let nextPrayer = null;
+    let minDiff = Infinity;
+    
+    $('#prayerTimesList').innerHTML = Object.keys(names).map(key => {
+      const time = prayerTimings[key];
+      const prayerMinutes = toMinutes(time);
+      const diff = prayerMinutes - currentMinutes;
+      
+      if (diff >= 0 && diff < minDiff) {
+        minDiff = diff;
+        nextPrayer = { name: names[key], time: time, diff: diff };
+      }
+      
+      const isNext = (nextPrayer && nextPrayer.name === names[key]);
+      
+      return `
+        <div class="prayer-time ${isNext ? 'next' : ''}">
+          <span class="prayer-name">${names[key]}</span>
+          <span class="prayer-time-val">${AR(time.slice(0, 5))}</span>
+        </div>
+      `;
+    }).join('');
+    
+    if (nextPrayer) {
+      $('#nextPrayerName').textContent = nextPrayer.name;
+    }
+  }
+  
+  function startCountdown() {
+    if (!prayerTimings) return;
+    
+    const names = {
+      Fajr: 'الفجر',
+      Dhuhr: 'الظهر',
+      Asr: 'العصر',
+      Maghrib: 'المغرب',
+      Isha: 'العشاء'
+    };
+    
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    
+    const toMinutes = (time) => {
+      const [h, m] = time.split(':').map(Number);
+      return h * 60 + m;
+    };
+    
+    let nextPrayer = null;
+    let minDiff = Infinity;
+    
+    Object.keys(names).forEach(key => {
+      const prayerMinutes = toMinutes(prayerTimings[key]);
+      const diff = prayerMinutes - currentMinutes;
+      
+      if (diff >= 0 && diff < minDiff) {
+        minDiff = diff;
+        nextPrayer = { name: names[key], time: prayerTimings[key] };
+      }
+    });
+    
+    if (!nextPrayer) {
+      nextPrayer = { name: 'الفجر', time: prayerTimings.Fajr };
+      minDiff = (24 * 60 - currentMinutes) + toMinutes(prayerTimings.Fajr);
+    }
+    
+    let secondsLeft = Math.floor(minDiff * 60);
+    
+    const updateCountdown = () => {
+      if (secondsLeft <= 0) {
+        $('#nextPrayerCount').textContent = 'حان الوقت';
+        if ($('#autoAdhan').checked) playAdhan();
+        return;
+      }
+      
+      const hours = Math.floor(secondsLeft / 3600);
+      const minutes = Math.floor((secondsLeft % 3600) / 60);
+      const seconds = secondsLeft % 60;
+      
+      $('#nextPrayerCount').textContent = 
+        `${AR(String(hours).padStart(2, '0'))}:${AR(String(minutes).padStart(2, '0'))}:${AR(String(seconds).padStart(2, '0'))}`;
+      
+      secondsLeft--;
+    };
+    
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  }
+  
+  function playAdhan() {
+    const audio = $('#adhanAudio');
+    audio.src = $('#adhanSelect').value;
+    audio.play().catch(() => {
+      alert('لم يُسمح بالتشغيل التلقائي. اضغط مرة أخرى.');
+    });
+  }
+  
+  function stopAdhan() {
+    const audio = $('#adhanAudio');
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  
+  /* ── 3) القبلة الصوتية ── */
+  function buildQibla() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    
+    if (document.getElementById('qiblaSection')) return;
+    
+    const section = document.createElement('section');
+    section.className = 'view';
+    section.id = 'qiblaSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">اتجاهك إلى البيت الحرام</span>
+        <h1>القبلة الصوتية</h1>
+        <p>طريقة جديدة: لا تنظر للشاشة… <b>أصغِ للصوت</b>. كلما اقتربت من القبلة صار الصوت أوضح وأنقى.</p>
+      </div>
+      
+      <div class="qibla-stage">
+        <div class="qibla-dial" id="qiblaDial">
+          <div class="qibla-ring"></div>
+          <div class="qibla-ring inner"></div>
+          <div class="qibla-needle" id="qiblaNeedle"><span>🕋</span></div>
+          <div class="qibla-center" id="qiblaCenter">؟</div>
+        </div>
+        <div class="qibla-degree" id="qiblaDegree">—</div>
+        <div class="qibla-status" id="qiblaStatus">اضغط «ابدأ» وحدّد موقعك</div>
+        <div class="qibla-actions">
+          <button class="primary-btn" id="qiblaStart">ابدأ تحديد القبلة</button>
+          <button class="soft-btn" id="qiblaSound">🔊 الصوت: مفعّل</button>
+        </div>
+        <p class="qibla-note">💡 على الآيفون: حرّك هاتفك على شكل ∞ لمعايرة البوصلة. على أندرويد: فعّل «الوصول إلى المستشعرات».</p>
+      </div>
+    `;
+    
+    main.appendChild(section);
+    
+    $('#qiblaStart').onclick = startQibla;
+    $('#qiblaSound').onclick = toggleQiblaSound;
+  }
+  
+  const KAABA = { lat: 21.4224779, lng: 39.8251832 };
+  let qiblaBearing = 0, deviceHeading = 0, audioContext = null, oscillator = null, gainNode = null, pannerNode = null, qiblaSoundEnabled = true;
+  
+  function calculateQiblaBearing(lat, lng) {
+    const d2r = Math.PI / 180;
+    const lat1 = lat * d2r;
+    const lat2 = KAABA.lat * d2r;
+    const dLng = (KAABA.lng - lng) * d2r;
+    
+    const y = Math.sin(dLng);
+    const x = Math.cos(lat1) * Math.tan(lat2) - Math.sin(lat1) * Math.cos(dLng);
+    
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  
+  function initQiblaAudio() {
+    if (audioContext) return;
+    
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    oscillator = audioContext.createOscillator();
+    gainNode = audioContext.createGain();
+    pannerNode = audioContext.createStereoPanner();
+    
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 528;
+    gainNode.gain.value = 0;
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(pannerNode);
+    pannerNode.connect(audioContext.destination);
+    
+    oscillator.start();
+  }
+  
+  function updateQiblaSound(error) {
+    if (!audioContext || !qiblaSoundEnabled) return;
+    
+    const absError = Math.abs(error);
+    const accuracy = Math.max(0, 1 - absError / 45);
+    
+    gainNode.gain.setTargetAtTime(0.015 + accuracy * 0.09, audioContext.currentTime, 0.06);
+    pannerNode.pan.setTargetAtTime(Math.max(-1, Math.min(1, error / 45)), audioContext.currentTime, 0.06);
+    oscillator.frequency.setTargetAtTime(528 - accuracy * 118, audioContext.currentTime, 0.12);
+  }
+  
+  function handleOrientation(event) {
+    const heading = event.webkitCompassHeading !== undefined 
+      ? event.webkitCompassHeading 
+      : (event.alpha !== null ? (360 - event.alpha) : null);
+    
+    if (heading === null) return;
+    
+    deviceHeading = heading;
+    let error = ((qiblaBearing - heading + 540) % 360) - 180;
+    
+    $('#qiblaNeedle').style.transform = `rotate(${qiblaBearing - heading}deg)`;
+    $('#qiblaDegree').textContent = `${AR(Math.round(qiblaBearing))}° من الشمال`;
+    
+    updateQiblaSound(error);
+    
+    const isNear = Math.abs(error) < 6;
+    $('#qiblaCenter').textContent = isNear ? '🕋' : '…';
+    $('#qiblaDial').classList.toggle('locked', isNear);
+    
+    if (isNear) {
+      $('#qiblaStatus').textContent = 'أنت الآن مواجه للقبلة 🕋';
+    } else {
+      $('#qiblaStatus').textContent = error > 0 
+        ? `استدر ${AR(Math.round(Math.abs(error)))}° يميناً`
+        : `استدر ${AR(Math.round(Math.abs(error)))}° يساراً`;
+    }
+  }
+  
+  function startQibla() {
+    initQiblaAudio();
+    audioContext.resume();
+    
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        qiblaBearing = calculateQiblaBearing(pos.coords.latitude, pos.coords.longitude);
+        
+        if (window.DeviceOrientationEvent && window.DeviceOrientationEvent.requestPermission) {
+          window.DeviceOrientationEvent.requestPermission().then(response => {
+            if (response === 'granted') {
+              window.addEventListener('deviceorientationabsolute', handleOrientation);
+            } else {
+              window.addEventListener('deviceorientation', handleOrientation);
+            }
+          });
+        } else {
+          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+          window.addEventListener('deviceorientation', handleOrientation, true);
+        }
+      },
+      () => {
+        alert('يجب السماح بالوصول للموقع');
+      },
+      { enableHighAccuracy: true }
+    );
+  }
+  
+  function toggleQiblaSound() {
+    qiblaSoundEnabled = !qiblaSoundEnabled;
+    $('#qiblaSound').textContent = qiblaSoundEnabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: متوقف';
+    
+    if (!qiblaSoundEnabled && gainNode) {
+      gainNode.gain.setTargetAtTime(0, audioContext.currentTime, 0.05);
+    }
+  }
+  
+  /* ── 4) الصيام ── */
+  function buildFasting() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    
+    if (document.getElementById('fastingSection')) return;
+    
+    const section = document.createElement('section');
+    section.className = 'view';
+    section.id = 'fastingSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">الاثنين والخميس والأيام البيض</span>
+        <h1>سجّل صيامك</h1>
+        <p>القليل الدائم خير من الكثير المنقطع.</p>
+      </div>
+      
+      <div class="fast-stats">
+        <div class="fast-stat">
+          <b id="fastStreak">٠</b>
+          <small>أيام متتالية</small>
+        </div>
+        <div class="fast-stat">
+          <b id="fastMonth">٠</b>
+          <small>هذا الشهر</small>
+        </div>
+        <div class="fast-stat">
+          <b id="fastTotal">٠</b>
+          <small>الإجمالي</small>
+        </div>
+      </div>
+      
+      <div class="hijri-card">
+        <div class="hijri-date" id="hijriDate">...</div>
+        <div class="hijri-tip" id="hijriTip"></div>
+        <button class="primary-btn" id="fastToggle">سجّلت صيام اليوم ✓</button>
+      </div>
+      
+      <div class="fast-month-grid" id="fastMonthGrid"></div>
+    `;
+    
+    main.appendChild(section);
+    
+    loadFastingData();
+    
+    $('#fastToggle').onclick = toggleFast;
+  }
+  
+  const fastLog = new Set(JSON.parse(localStorage.getItem('minaas-fast') || '[]'));
+  
+  function dateKey(date) {
+    return date.toISOString().slice(0, 10);
+  }
+  
+  async function loadFastingData() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yy = now.getFullYear();
+    
+    try {
+      const res = await fetch(`${ADHAN_API}/gToH?date=${dd}-${mm}-${yy}`);
+      const data = await res.json();
+      const hijri = data.data.hijri;
+      
+      $('#hijriDate').textContent = `${AR(hijri.day)} ${hijri.month.ar} ${AR(hijri.year)} هـ`;
+      
+      const day = parseInt(hijri.day);
+      const isWhiteDay = [13, 14, 15].includes(day);
+      const isMonThu = [1, 4].includes(now.getDay());
+      
+      if (isWhiteDay) {
+        $('#hijriTip').innerHTML = '⭐ اليوم من <b>الأيام البيض</b> — صيامه كصيام الدهر';
+      } else if (isMonThu) {
+        $('#hijriTip').innerHTML = '🌿 اليوم من أيام <b>الاثنين أو الخميس</b> — تُعرض فيه الأعمال';
+      } else {
+        $('#hijriTip').innerHTML = 'تُعرض الأعمال في الاثنين والخميس، ويُسَنّ صيام الأيام البيض (١٣، ١٤، ١٥).';
+      }
+    } catch (e) {
+      $('#hijriDate').textContent = 'تعذّر جلب التاريخ الهجري';
+    }
+    
+    const today = dateKey(now);
+    const isFasted = fastLog.has(today);
+    $('#fastToggle').textContent = isFasted ? '✓ مسجّل — إلغاء' : 'سجّلت صيام اليوم ✓';
+    $('#fastToggle').classList.toggle('done', isFasted);
+    
+    $('#fastTotal').textContent = AR(fastLog.size);
+    $('#fastMonth').textContent = AR([...fastLog].filter(d => d.slice(5, 7) === mm).length);
+    
+    let streak = 0;
+    let tempDate = new Date(now);
+    while (fastLog.has(dateKey(tempDate))) {
+      streak++;
+      tempDate.setDate(tempDate.getDate() - 1);
+    }
+    $('#fastStreak').textContent = AR(streak);
+    
+    const daysInMonth = new Date(yy, now.getMonth() + 1, 0).getDate();
+    $('#fastMonthGrid').innerHTML = Array.from({ length: daysInMonth }, (_, i) => {
+      const d = new Date(yy, now.getMonth(), i + 1);
+      const k = dateKey(d);
+      const dayOfWeek = d.getDay();
+      const isSuggested = [1, 4].includes(dayOfWeek);
+      
+      return `<div class="fast-day ${fastLog.has(k) ? 'fasted' : ''} ${isSuggested ? 'suggested' : ''}" title="${i + 1}">${AR(i + 1)}</div>`;
+    }).join('');
+  }
+  
+  function toggleFast() {
+    const today = dateKey(new Date());
+    
+    if (fastLog.has(today)) {
+      fastLog.delete(today);
+    } else {
+      fastLog.add(today);
+    }
+    
+    localStorage.setItem('minaas-fast', JSON.stringify([...fastLog]));
+    loadFastingData();
+  }
+  
+  /* ── 5) المهام ── */
+  function buildTasks() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    
+    if (document.getElementById('tasksSection')) return;
+    
+    const section = document.createElement('section');
+    section.className = 'view';
+    section.id = 'tasksSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">وردك اليومي</span>
+        <h1>مهام اليوم</h1>
+        <p>نظّم عبادتك، وتابع تقدّمك.</p>
+      </div>
+      
+      <div class="task-ring-wrap">
+        <svg class="task-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="taskRing"></circle>
+        </svg>
+        <div class="task-ring-label">
+          <b id="taskPct">٠٪</b>
+          <small id="taskCount">٠ من ٠</small>
+        </div>
+      </div>
+      
+      <div class="task-add">
+        <input type="text" id="taskInput" placeholder="أضف مهمة… (مثال: أذكار المساء)">
+        <button class="soft-btn" id="taskAddBtn">إضافة</button>
+      </div>
+      
+      <div class="task-list" id="taskList"></div>
+    `;
+    
+    main.appendChild(section);
+    
+    renderTasks();
+    
+    $('#taskAddBtn').onclick = addTask;
+    $('#taskInput').onkeydown = (e) => {
+      if (e.key === 'Enter') addTask();
+    };
+  }
+  
+  const DEFAULT_TASKS = ['قراءة وِرد القرآن', 'أذكار الصباح', 'أذكار المساء', '٣٣ تسبيحة', 'صلاة الضحى', 'دعاء قبل النوم'];
+  
+  function getTasks() {
+    const today = dateKey(new Date());
+    let tasks = JSON.parse(localStorage.getItem('minaas-tasks') || '{}');
+    
+    if (!tasks[today]) {
+      tasks[today] = DEFAULT_TASKS.map(t => ({ text: t, done: false }));
+      localStorage.setItem('minaas-tasks', JSON.stringify(tasks));
+    }
+    
+    return { tasks, today };
+  }
+  
+  function renderTasks() {
+    const { tasks, today } = getTasks();
+    const list = tasks[today];
+    
+    $('#taskList').innerHTML = list.map((task, i) => `
+      <div class="task-item ${task.done ? 'done' : ''}" data-index="${i}">
+        <span class="task-check">${task.done ? '✓' : ''}</span>
+        <span class="task-text">${task.text}</span>
+        <button class="task-delete">✕</button>
+      </div>
+    `).join('') || '<div class="empty-state">لا مهام — أضف أول مهمة 🌱</div>';
+    
+    const done = list.filter(t => t.done).length;
+    const total = list.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    
+    $('#taskPct').textContent = AR(pct) + '٪';
+    $('#taskCount').textContent = `${AR(done)} من ${AR(total)}`;
+    
+    const circumference = 2 * Math.PI * 52;
+    const offset = circumference - (circumference * pct / 100);
+    $('#taskRing').style.strokeDasharray = circumference;
+    $('#taskRing').style.strokeDashoffset = offset;
+    
+    $$('.task-item').forEach(el => {
+      el.onclick = (e) => {
+        const i = parseInt(el.dataset.index);
+        
+        if (e.target.classList.contains('task-delete')) {
+          list.splice(i, 1);
+        } else {
+          list[i].done = !list[i].done;
+        }
+        
+        tasks[today] = list;
+        localStorage.setItem('minaas-tasks', JSON.stringify(tasks));
+        renderTasks();
+      };
+    });
+  }
+  
+  function addTask() {
+    const input = $('#taskInput');
+    const text = input.value.trim();
+    
+    if (!text) return;
+    
+    const { tasks, today } = getTasks();
+    tasks[today].push({ text, done: false });
+    localStorage.setItem('minaas-tasks', JSON.stringify(tasks));
+    
+    input.value = '';
+    renderTasks();
+  }
+  
+  /* ── التهيئة ── */
+  addNavButtons();
+})(); 
