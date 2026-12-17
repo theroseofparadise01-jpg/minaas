@@ -990,3 +990,27 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   /* ── التهيئة ── */
   addNavButtons();
 })(); 
+   /* — التهيئة — */
+   addNavButtons();
+})();
+/* ═══════════════════════════════════════════════
+   مِئناس — نظام الإشعارات (نسخة مستقلة)
+   ═══════════════════════════════════════════════ */
+(function() {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  
+  // ... باقي كود الإشعارات ...
+  
+  addNotificationButton();
+  addSettingsButton();
+  
+  if ('Notification' in window && Notification.permission === 'granted') {
+    localStorage.setItem('minaas-notifications', 'enabled');
+    scheduleAllNotifications();
+  }
+  
+  setInterval(scheduleAllNotifications, 60000);
+})();
