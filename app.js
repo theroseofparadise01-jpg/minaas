@@ -1570,3 +1570,171 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (s) s.textContent = q.s;
   }
 })();
+/* ═══════════════════════════════════════════════
+   مِئناس — الترقية: زاد اليوم + آية مسموعة + اقتراح
+   ═══════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var AR = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+  var QAPI = "https://api.alquran.cloud/v1";
+
+  function toast(msg) {
+    var t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(window.__mToast);
+    window.__mToast = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ── 1) زاد اليوم ── */
+  var ZAD = [
+    { t: "محاسبة النفس", a: "لو كنتَ حنونًا على نفسك لدرجة تبرّر أخطاءك، فهذا ليس حنانًا بل تركٌ للنفس تتمادى في الخطأ. اعترف بغلطك وبادر بإصلاحه، ولا تجعل التكرار يهوّن عليك المعصية.", e: "﴿وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا﴾ [العنكبوت: 69]", w: "ما الأمر الذي تعرف أنك بحاجة لإصلاحه لكنك ما زلت تؤجّله؟", f: "راجع نفسك كل يوم، بادر بالتوبة، ردّ الحقوق، وخذ خطوة تمنع تكرار الخطأ.", r: "لا تؤجّل إصلاح نفسك؛ فعمرك يمضي، ولا تعلم متى يكون لقاؤك بالله." },
+    { t: "الغيبة والنميمة", a: "ليس كل كلام يُقال عاديًا؛ ذكرك شخصًا بما يكره في غيابه غيبة، ونقلك الكلام للإفساد نميمة. الاثنان يزرعان العداوة ويهدمان العلاقات.", e: "﴿وَلَا يَغْتَب بَّعْضُكُم بَعْضًا﴾ [الحجرات: 12]", w: "هل ترضى أن يتحدث الناس عنك بما تكره في غيابك؟", f: "أوقف الكلام، لا تنقل ما يفسد العلاقات، اذكر الناس بالخير، وإن أخطأت فتب.", r: "لا تجعل لسانك سببًا في ضياع حسناتك وإيذاء غيرك." },
+    { t: "الإخلاص والرياء", a: "ليس كل عمل ظاهر للناس دليلًا على صلاح صاحبه؛ العبرة بالنية. اطلب رضا الله لا إعجاب الناس.", e: "﴿وَمَا أُمِرُوا إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ﴾ [البينة: 5]", w: "لو لم يرك أحد ولم يمدحك أحد، هل ستستمر في عملك؟", f: "جدّد نيتك قبل العمل وأثناءه، أخفِ بعض أعمال الخير، لا تجعل مدح الناس هدفك.", r: "الناس قد تنسى أعمالك، لكن الله يعلم ما أخفيت وما أعلنت." },
+    { t: "باب التوبة مفتوح", a: "مهما كثرت أخطاؤك لا تجعلها سببًا لليأس من رحمة الله. ارجع إليه، لكن لا تجعل سعة الرحمة عذرًا للاستمرار في الذنب.", e: "﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾ [الزمر: 53]", w: "هل تؤجّل توبتك لأنك تظن أنك لن تتغير؟", f: "اترك الذنب، اندم عليه، اعزم على عدم العودة، وردّ الحقوق إن تعلّق الخطأ بالناس.", r: "لا تؤجّل الرجوع إلى الله؛ ابدأ اليوم مهما كان ماضيك." },
+    { t: "التواضع", a: "لا تظن أن مكانتك أو علمك يعطيك الحق في التقليل من غيرك. التواضع لا ينقص قدرك، بل يعلّمك احترام الناس.", e: "﴿وَلَا تُصَعِّرْ خَدَّكَ لِلنَّاسِ﴾ [لقمان: 18]", w: "هل تتقبل النصيحة ممن هو أصغر منك؟", f: "اقبل الحق من أي أحد، لا تسخر من أحد، وانسب الفضل لله.", r: "لا تأخذ من الدنيا كبرًا، واترك فيها أثرًا طيبًا." },
+    { t: "بر الوالدين", a: "قد تنشغل بدراستك وأمورك وتنسى أن أقرب الناس إليك حقًا هما والداك. برّهما ليس كلمة، بل احترام ورحمة واهتمام.", e: "﴿وَبِالْوَالِدَيْنِ إِحْسَانًا﴾ [الإسراء: 23]", w: "هل يسمع والداك منك الكلام الطيب؟ وهل تعطيهما من وقتك؟", f: "بادر بالسؤال عنهما، ساعدهما، اخفض صوتك، وادعُ لهما دائمًا.", r: "لا تؤجّل الإحسان إليهما إلى وقت قد لا تجده." },
+    { t: "حفظ الأمانة", a: "الأمانة ليست مالًا فقط؛ الأسرار والوعود والمسؤوليات أمانات. لا تستهين بحق أعطاه لك غيرك.", e: "﴿إِنَّ اللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا﴾ [النساء: 58]", w: "هل ترجع ما تستعيره كما أخذته؟ وهل تحفظ أسرار من وثق فيك؟", f: "أدِّ الحقوق، احفظ الأسرار، التزم بوعودك، ولا تقبل مسؤولية لا تنوي القيام بها.", r: "الأمانات حقوق، فلا تلقَ الله وقد ضيّعت حقوق الناس." },
+    { t: "هجر القرآن", a: "القرآن ليس كتابًا على الرف ولا لشهر رمضان فقط؛ هو كتاب هداية نحتاجه كل يوم.", e: "﴿يَا رَبِّ إِنَّ قَوْمِي اتَّخَذُوا هَٰذَا الْقُرْآنَ مَهْجُورًا﴾ [الفرقان: 30]", w: "متى كانت آخر مرة فتحت المصحف وقرأت بتدبّر؟", f: "خصّص وقتًا يوميًا ولو قليلًا، حاول فهم ما تقرأ، وطبّق ما تتعلمه.", r: "اجعل للقرآن نصيبًا من عمرك قبل أن تنشغل بما لا ينفعك." },
+    { t: "الصلاة على النبي ﷺ", a: "الصلاة على النبي عبادة عظيمة وسبب للأجر، خصوصًا يوم الجمعة.", e: "﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ﴾ [الأحزاب: 56]", w: "هل جعلت الصلاة على النبي جزءًا من يومك؟", f: "أكثر منها خلال يومك، واجعل لك وقتًا ثابتًا.", r: "اجعل لسانك عامرًا بذكر الله والصلاة على رسوله ﷺ." },
+    { t: "شكر النعم", a: "قد نعتاد النعم حتى ننسى قيمتها: الصحة والأمان والأهل والوقت. لا تنتظر الفقد لتعرف القيمة.", e: "﴿لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ﴾ [إبراهيم: 7]", w: "كم نعمة تعيشها اليوم ولم تتوقف لتشكر الله عليها؟", f: "احمد الله بقلبك ولسانك، استعمل نعمته في طاعته، واشكر من أحسن إليك.", r: "لا تجعل أيامك تمرّ في عدّ ما ينقصك، وانظر إلى ما أنعم الله به عليك." },
+    { t: "قيام الليل", a: "قيام الليل ليس للصالحين فقط؛ هي فرصة لكل من يريد التقرب إلى الله، ولو بركعتين في هدوء الليل.", e: "﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾ [الإسراء: 79]", w: "هل تستطيع أن تقتطع دقائق تقف فيها بين يدي الله؟", f: "ابدأ بركعتين، حافظ على الوتر، لا تُحمّل نفسك فوق طاقتها.", r: "اجعل لك خبيئة من العمل الصالح لا يعلم بها إلا الله." },
+    { t: "صلة الرحم", a: "ليس كل خلاف مبررًا لقطع العلاقة، وليس كل انشغال مبررًا لنسيان الأقارب.", e: "﴿وَاتَّقُوا اللَّهَ الَّذِي تَسَاءَلُونَ بِهِ وَالْأَرْحَامَ﴾ [النساء: 1]", w: "من قريب طال غيابك عنه ولم تسأل عليه؟", f: "بادر برسالة أو اتصال، اسأل عن أحوالهم، أحسن إليهم حتى لو قصّروا.", r: "لا تجعل الخلافات العابرة تقطع أواصر رحمك." }
+  ];
+  var START = Date.UTC(2026, 11, 18) / 86400000;
+  function zadIdx() { var dn = Math.floor((Date.now() + 7200000) / 86400000); return (((dn - START) % ZAD.length) + ZAD.length) % ZAD.length; }
+  var zi = zadIdx();
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function drawZad() {
+    var z = ZAD[zi], b = $("#zadBody"); if (!z || !b) return;
+    $("#zadTitle").textContent = "زاد اليوم | " + z.t;
+    b.innerHTML =
+      '<p class="zad-p">' + esc(z.a) + '</p>' +
+      '<div class="zad-box"><b>الدليل</b><p>' + esc(z.e) + '</p></div>' +
+      '<div class="zad-box"><b>وقفة مع نفسك</b><p>' + esc(z.w) + '</p></div>' +
+      '<div class="zad-box"><b>كيف تصلح ذلك؟</b><p>' + esc(z.f) + '</p></div>' +
+      '<div class="zad-box zad-r"><b>تذكّر أنك راحل..</b><p>' + esc(z.r) + '</p></div>' +
+      '<div class="zad-nav"><button class="soft-btn" id="zadPrev">→ السابق</button><button class="primary-btn" id="zadImg">📤 مشاركة كصورة</button><button class="soft-btn" id="zadNext">التالي ←</button></div>';
+    $("#zadPrev").onclick = function () { zi = (zi - 1 + ZAD.length) % ZAD.length; drawZad(); };
+    $("#zadNext").onclick = function () { zi = (zi + 1) % ZAD.length; drawZad(); };
+    $("#zadImg").onclick = function () { makeImage(z); };
+  }
+  function buildZad() {
+    if ($("#zadCard")) return;
+    var anchor = $("#home .daily-quote"); if (!anchor) return;
+    var c = document.createElement("div"); c.className = "zad-card"; c.id = "zadCard";
+    c.innerHTML = '<h2 id="zadTitle">زاد اليوم</h2><div id="zadBody"></div>';
+    anchor.insertAdjacentElement("afterend", c);
+    drawZad();
+  }
+
+  /* ── مشاركة كصورة (canvas) ── */
+  function wrapText(ctx, text, max) {
+    var words = String(text).split(" "), out = [], line = "";
+    words.forEach(function (w) {
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > max && line) { out.push(line); line = w; } else line = test;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  function makeImage(z) {
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 1080, 1350);
+    g.addColorStop(0, "#3d5575"); g.addColorStop(1, "#1c594c");
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = "rgba(240,203,217,.35)"; x.lineWidth = 3;
+    x.strokeRect(40, 40, 1000, 1270);
+    function render() {
+      x.fillStyle = "#f0cbd9"; x.font = "700 34px Amiri, serif"; x.textAlign = "right"; x.direction = "rtl";
+      x.fillText("زاد اليوم — مِئناس", 1000, 130);
+      x.fillStyle = "#fff"; x.font = "700 52px Amiri, serif";
+      x.fillText(z.t, 1000, 210);
+      x.fillStyle = "#eef3fb"; x.font = "400 40px Amiri, serif";
+      var y = 300;
+      wrapText(x, z.a, 900).forEach(function (ln) { x.fillText(ln, 1000, y); y += 62; });
+      y += 30; x.fillStyle = "#f4d6e2"; x.font = "italic 400 38px Amiri, serif";
+      wrapText(x, z.e, 900).forEach(function (ln) { x.fillText(ln, 1000, y); y += 60; });
+      y += 40; x.fillStyle = "#d1dced"; x.font = "400 32px Amiri, serif";
+      wrapText(x, "تذكّر أنك راحل.. " + z.r, 900).forEach(function (ln) { x.fillText(ln, 1000, y); y += 50; });
+      x.fillStyle = "#f0cbd9"; x.font = "700 30px Tajawal, sans-serif";
+      x.fillText("مِئناس — رفيق القرآن والذِّكر", 1000, 1280);
+      c.toBlob(function (b) {
+        var file = new File([b], "zad-minaas.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "زاد اليوم — مِئناس" }).catch(function () {});
+        } else {
+          var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "zad-minaas.png"; a.click();
+        }
+        toast("تم إنشاء الصورة 📤");
+      });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(render); else render();
+  }
+
+  /* ── 2) آية اليوم المسموعة ── */
+  var curNum = 0, audio = new Audio();
+  function buildAyah() {
+    if ($("#minaasAyah")) return;
+    var anchor = $("#zadCard") || $("#home .daily-quote"); if (!anchor) return;
+    var c = document.createElement("div"); c.className = "zad-card"; c.id = "minaasAyah";
+    c.innerHTML = '<h2>🔊 آية اليوم</h2><p class="ma-ayah" id="maText">جاري التحميل...</p><div class="zad-nav"><button class="primary-btn" id="maPlay">▶ استماع</button><button class="soft-btn" id="maNext">🔁 آية أخرى</button></div>';
+    anchor.insertAdjacentElement("afterend", c);
+    loadAyah();
+    $("#maNext").onclick = loadAyah;
+    $("#maPlay").onclick = function () {
+      if (!curNum) return;
+      if (audio.paused) {
+        audio.src = "https://cdn.islamic.network/quran/audio/128/ar.alafasy/" + curNum + ".mp3";
+        audio.play().catch(function () { toast("تعذّر التشغيل — حدّث الصفحة"); });
+        this.textContent = "⏸ إيقاف";
+      } else { audio.pause(); this.textContent = "▶ استماع"; }
+    };
+  }
+  function loadAyah() {
+    var n = 1 + Math.floor(Math.random() * 6236);
+    fetch(QAPI + "/ayah/" + n + "/editions/quran-uthmani,ar.muyassar")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.data) return; curNum = n;
+        var a = j.data[0], s = a.surah;
+        $("#maText").innerHTML = a.text + ' <span class="ma-ref">[سورة ' + s.name + ' · الآية ' + AR(a.numberInSurah) + ']</span>';
+        if (audio && !audio.paused) audio.pause();
+        var p = $("#maPlay"); if (p) p.textContent = "▶ استماع";
+      })
+      .catch(function () { $("#maText").textContent = "تعذّر التحميل — تحقّق من الإنترنت."; });
+  }
+
+  /* ── 3) اقتراح الأذكار حسب الوقت ── */
+  function suggest() {
+    var h = new Date().getHours();
+    if (h >= 4 && h < 11) return { k: "morning", ar: "أذكار الصباح", ic: "☀️" };
+    if (h >= 11 && h < 18) return { k: "evening", ar: "أذكار المساء", ic: "🌤️" };
+    if (h >= 18 && h < 21) return { k: "evening", ar: "أذكار المساء", ic: "🌙" };
+    return { k: "sleep", ar: "أذكار النوم", ic: "😴" };
+  }
+  function buildSuggest() {
+    if ($("#minaasSuggest")) return;
+    var grid = $("#home .feature-grid"); if (!grid) return;
+    var s = suggest();
+    var c = document.createElement("div"); c.className = "suggest-card"; c.id = "minaasSuggest";
+    c.innerHTML = '<span class="sg-ic">' + s.ic + '</span><div><b>وِردك الآن: ' + s.ar + '</b><small>اقتراح بحسب وقت جهازك</small></div><button class="primary-btn" id="sgGo">ابدأ ←</button>';
+    grid.insertAdjacentElement("afterend", c);
+    $("#sgGo").onclick = function () {
+      var nav = document.querySelector('[data-view="adhkar-page"]');
+      if (nav) nav.click();
+      setTimeout(function () {
+        var tab = document.querySelector('.adhkar-tab[data-kind="' + s.k + '"]');
+        if (tab) tab.click();
+      }, 150);
+    };
+  }
+
+  /* ── التهيئة ── */
+  function init() { try { buildZad(); buildAyah(); buildSuggest(); } catch (e) { console.error("minaas-upgrade:", e); } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  setInterval(function () { if (!$("#zadCard")) init(); }, 3000);
+})();
