@@ -315,3 +315,90 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     navigator.serviceWorker.register("./sw.js").catch(err => console.error("Service Worker:", err));
   });
 }
+/* ═══════════════════════════════════════════════
+   مِئناس — الإضافات: أذان + صيام + قبلة + مهام
+   ═══════════════════════════════════════════════ */
+(function() {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const ADHAN_API = "https://api.aladhan.com/v1";
+  
+  /* ── 1) إضافة أزرار التنقل الجديدة ── */
+  function addNavButtons() {
+    const sideNav = document.querySelector('.side-nav');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (!sideNav || !mobileNav) return;
+    
+    const buttons = [
+      { view: 'prayer', icon: '🕌', label: 'المواقيت' },
+      { view: 'qibla', icon: '🕋', label: 'القبلة' },
+      { view: 'fasting', icon: '🌙', label: 'الصيام' },
+      { view: 'tasks', icon: '✓', label: 'مهامي' }
+    ];
+    
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-item';
+      btn.dataset.view = b.view;
+      btn.innerHTML = `<span>${b.icon}</span> ${b.label}`;
+      sideNav.appendChild(btn);
+    });
+    
+    buttons.slice(0, 3).forEach(b => {
+      const btn = document.createElement('button');
+      btn.dataset.view = b.view;
+      btn.innerHTML = `<span>${b.icon}</span>${b.label}`;
+      mobileNav.appendChild(btn);
+    });
+    
+    $$('[data-view]').forEach(b => {
+      b.addEventListener('click', () => {
+        const view = b.dataset.view;
+        if (view === 'prayer') buildPrayer();
+        if (view === 'qibla') buildQibla();
+        if (view === 'fasting') buildFasting();
+        if (view === 'tasks') buildTasks();
+      });
+    });
+  }
+  
+  /* ── 2) المواقيت والأذان ── */
+  let prayerTimings = null;
+  
+  function buildPrayer() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    
+    if (document.getElementById('prayerSection')) return;
+    
+    const section = document.createElement('section');
+    section.className = 'view';
+    section.id = 'prayerSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">حان وقت الصلاة</span>
+        <h1>المواقيت والأذان</h1>
+        <p>بتوقيت ليبيا — وبأصوات مؤذنين تختارها.</p>
+      </div>
+      
+      <div class="prayer-grid">
+        <div class="next-prayer-card">
+          <small>الصلاة القادمة</small>
+          <h2 id="nextPrayerName">...</h2>
+          <div class="countdown" id="nextPrayerCount">--:--:--</div>
+          <div class="city-line">📍 <span id="cityName">جاري التحديد...</span></div>
+        </div>
+        <div class="prayer-times-list" id="prayerTimesList">
+          <div class="empty-state">جاري جلب المواقيت...</div>
+        </div>
+      </div>
+      
+      <div class="adhan-panel">
+        <div class="adhan-title">🎙️ صوت الأذان</div>
+        <select id="adhanSelect" class="adhan-select">
+          <option value="https://www.islamcan.com/audio/adhan/azan2.mp3">الشيخ علي ملا — المسجد الحرام</option>
+          <option value="https://www.islamcan.com/audio/adhan/azan1.mp3">الشيخ عبد الباسط — المسجد النبوي</option>
+          <option value="https://www.islamcan.com/audio/adhan/azan3.mp3">الشيخ رفعت — أذان مصري</option>
+          <option value="https://www.islamcan
