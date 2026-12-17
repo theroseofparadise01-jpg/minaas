@@ -987,9 +987,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     renderTasks();
   }
   
-  /* ── التهيئة ── */
-  addNavButtons();
-})(); 
    /* — التهيئة — */
    addNavButtons();
 })();
