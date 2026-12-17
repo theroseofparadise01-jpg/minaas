@@ -1014,3 +1014,237 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   
   setInterval(scheduleAllNotifications, 60000);
 })();
+/* ═══════════════════════════════════════════════
+   مِئناس — مكتبة الأذكار الكاملة
+   ═══════════════════════════════════════════════ */
+(function() {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  
+  function showToast(msg) {
+    let t = $("#toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "toast"; t.className = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  
+  /* ── مكتبة الأذكار الكاملة ── */
+  const adhkarLibrary = {
+    morning: [
+      { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
+      { id: "m2", text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.", count: 1 },
+      { id: "m3", text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3 },
+      { id: "m4", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3 },
+      { id: "m5", text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 1 },
+      { id: "m6", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", count: 3 },
+      { id: "m7", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.", count: 1 },
+      { id: "m8", text: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ.", count: 3 },
+      { id: "m9", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", count: 10 }
+    ],
+    
+    evening: [
+      { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
+      { id: "e2", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3 },
+      { id: "e3", text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3 },
+      { id: "e4", text: "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ.", count: 4 },
+      { id: "e5", text: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", count: 7 },
+      { id: "e6", text: "اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا.", count: 1 },
+      { id: "e7", text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3 }
+    ],
+    
+    study: [
+      { id: "s1", text: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي.", count: 1 },
+      { id: "s2", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.", count: 1 },
+      { id: "s3", text: "اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا.", count: 1 },
+      { id: "s4", text: "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.", count: 1 },
+      { id: "s5", text: "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَفِي سَمْعِي نُورًا، وَفِي بَصَرِي نُورًا.", count: 1 },
+      { id: "s6", text: "سُبْحَانَ رَبِّي الْعَظِيمِ.", count: 3 }
+    ],
+    
+    leaving: [
+      { id: "l1", text: "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.", count: 1 },
+      { id: "l2", text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ، أَوْ أَزِلَّ أَوْ أُزَلَّ، أَوْ أَظْلِمَ أَوْ أُظْلَمَ، أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ.", count: 1 },
+      { id: "l3", text: "اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا.", count: 1 },
+      { id: "l4", text: "اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي.", count: 1 }
+    ],
+    
+    daily: [
+      { id: "d1", text: "سُبْحَانَ اللَّهِ.", count: 33 },
+      { id: "d2", text: "الْحَمْدُ لِلَّهِ.", count: 33 },
+      { id: "d3", text: "اللَّهُ أَكْبَرُ.", count: 34 },
+      { id: "d4", text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 10 },
+      { id: "d5", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ.", count: 10 },
+      { id: "d6", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.", count: 10 },
+      { id: "d7", text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ.", count: 10 },
+      { id: "d8", text: "أَسْتَغْفِرُ اللَّهَ.", count: 100 },
+      { id: "d9", text: "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَارْزُقْنِي وَعَافِنِي.", count: 10 }
+    ],
+    
+    sleep: [
+      { id: "sl1", text: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.", count: 1 },
+      { id: "sl2", text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3 },
+      { id: "sl3", text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1 },
+      { id: "sl4", text: "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنَزِّلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ.", count: 1 }
+    ],
+    
+    food: [
+      { id: "f1", text: "بِسْمِ اللَّهِ.", count: 1 },
+      { id: "f2", text: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.", count: 1 },
+      { id: "f3", text: "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْرًا مِنْهُ.", count: 1 }
+    ],
+    
+    mosque: [
+      { id: "mo1", text: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.", count: 1 },
+      { id: "mo2", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.", count: 1 },
+      { id: "mo3", text: "أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ.", count: 1 }
+    ]
+  };
+  
+  /* ── بناء واجهة الأذكار المحدّثة ── */
+  function buildAdhkarPage() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+    
+    // نتأكد ما نبنيها مرتين
+    if (document.getElementById('adhkarSection')) return;
+    
+    const section = document.createElement('section');
+    section.className = 'view active';
+    section.id = 'adhkarSection';
+    section.innerHTML = `
+      <div class="page-intro">
+        <span class="eyebrow">وِردك بين يديك</span>
+        <h1>الأذكار</h1>
+        <p>اختر وِردك، واقرأه على مهل. لا تستعجل قلبك.</p>
+      </div>
+      
+      <div class="adhkar-tabs" id="adhkarTabs">
+        <button class="adhkar-tab active" data-kind="morning">☀️ الصباح</button>
+        <button class="adhkar-tab" data-kind="evening">🌙 المساء</button>
+        <button class="adhkar-tab" data-kind="study">📚 الدراسة</button>
+        <button class="adhkar-tab" data-kind="leaving">🚪 الخروج</button>
+        <button class="adhkar-tab" data-kind="daily">✨ يومية</button>
+        <button class="adhkar-tab" data-kind="sleep">😴 النوم</button>
+        <button class="adhkar-tab" data-kind="food">🍽️ الطعام</button>
+        <button class="adhkar-tab" data-kind="mosque">🕌 المسجد</button>
+      </div>
+      
+      <div class="adhkar-list" id="adhkarList"></div>
+    `;
+    
+    main.appendChild(section);
+    
+    // ربط الأزرار
+    $$('.adhkar-tab').forEach(tab => {
+      tab.onclick = () => {
+        $$('.adhkar-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderAdhkar(tab.dataset.kind);
+      };
+    });
+    
+    // عرض أذكار الصباح افتراضياً
+    renderAdhkar('morning');
+  }
+  
+  /* ── عرض الأذكار ── */
+  function renderAdhkar(kind) {
+    const list = $('#adhkarList');
+    if (!list) return;
+    
+    const adhkar = adhkarLibrary[kind] || [];
+    
+    if (adhkar.length === 0) {
+      list.innerHTML = '<div class="empty-state">لا توجد أذكار في هذا القسم</div>';
+      return;
+    }
+    
+    list.innerHTML = adhkar.map((d, i) => `
+      <article class="adhkar-card" data-id="${d.id}">
+        <div class="adhkar-header">
+          <span class="adhkar-num">${AR(i + 1)}</span>
+          <span class="adhkar-count">التكرار: ${AR(d.count)} ${d.count === 1 ? 'مرة' : 'مرات'}</span>
+        </div>
+        <div class="adhkar-text">${d.text}</div>
+        <div class="adhkar-actions">
+          <button class="adhkar-btn copy-btn" data-text="${d.text}">📋 نسخ</button>
+          <button class="adhkar-btn count-btn" data-id="${d.id}" data-max="${d.count}">
+            <span class="count-display">٠</span> / ${AR(d.count)}
+          </button>
+        </div>
+      </article>
+    `).join('');
+    
+    // ربط الأزرار
+    $$('.copy-btn').forEach(btn => {
+      btn.onclick = async () => {
+        await navigator.clipboard.writeText(btn.dataset.text);
+        showToast('تم نسخ الذكر 📋');
+      };
+    });
+    
+    $$('.count-btn').forEach(btn => {
+      let current = 0;
+      const max = parseInt(btn.dataset.max);
+      const display = btn.querySelector('.count-display');
+      
+      btn.onclick = () => {
+        if (current < max) {
+          current++;
+          display.textContent = AR(current);
+          btn.style.background = current === max ? '#1c594c' : '';
+          btn.style.color = current === max ? '#fff' : '';
+          
+          if (current === max) {
+            showToast('✓ أتممت هذا الذكر');
+            if (navigator.vibrate) navigator.vibrate(50);
+          }
+        }
+      };
+    });
+  }
+  
+  /* ── إضافة زر الأذكار في التنقل ── */
+  function addAdhkarNavButton() {
+    const sideNav = document.querySelector('.side-nav');
+    const mobileNav = document.querySelector('.mobile-nav');
+    if (!sideNav || !mobileNav) return;
+    
+    // نتأكد ما نضيفه مرتين
+    if (document.querySelector('[data-view="adhkar-page"]')) return;
+    
+    const btn = document.createElement('button');
+    btn.className = 'nav-item';
+    btn.dataset.view = 'adhkar-page';
+    btn.innerHTML = '<span>📿</span> الأذكار';
+    sideNav.appendChild(btn);
+    
+    const mobileBtn = document.createElement('button');
+    mobileBtn.dataset.view = 'adhkar-page';
+    mobileBtn.innerHTML = '<span>📿</span>الأذكار';
+    mobileNav.appendChild(mobileBtn);
+    
+    function openAdhkar() {
+      $$('.view').forEach(v => v.classList.remove('active'));
+      $$('[data-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mobileBtn.classList.add('active');
+      buildAdhkarPage();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    
+    btn.onclick = openAdhkar;
+    mobileBtn.onclick = openAdhkar;
+  }
+  
+  /* ── التهيئة ── */
+  addAdhkarNavButton();
+})();
