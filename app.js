@@ -1739,11 +1739,12 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   setInterval(function () { if (!$("#zadCard")) init(); }, 3000);
 })();
 /* ═══════════════════════════════════════════════
-   مِئناس — السنن + مدن ليبيا + أدعية + مصادر
+   مِئناس — السنن + أدعية + مصادر (نسخة نظيفة)
    ═══════════════════════════════════════════════ */
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return document.querySelectorAll(s); };
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
 
   function toast(msg) {
@@ -1754,64 +1755,13 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     window.__mToast = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
 
-  /* ═══════════════════════════════════════════════
-     1) قائمة مدن ليبيا في المواقيت
-     ═══════════════════════════════════════════════ */
-  var LIBYA_CITIES = {
-    'طرابلس': [32.8872, 13.1913],
-    'بنغازي': [32.1167, 20.0667],
-    'مصراتة': [32.3754, 15.0925],
-    'الزاوية': [32.7522, 12.7278],
-    'زليتن': [32.4674, 14.5687],
-    'الخمس': [32.6486, 14.2619],
-    'غريان': [32.1722, 13.0203],
-    'سرت': [31.2089, 16.5887],
-    'البيضاء': [32.7627, 21.7551],
-    'طبرق': [32.0836, 23.9764],
-    'سبها': [27.0377, 14.4283],
-    'الجميل': [32.8167, 12.4833],
-    'صبراتة': [32.7931, 12.4889],
-    'الرجبان': [32.1833, 12.5167],
-    'ترهونة': [32.4333, 13.6333],
-    'بني وليد': [31.7667, 14.1],
-    'مسلاتة': [32.3833, 14.2833],
-    'درنة': [32.7667, 22.6333],
-    'المرج': [32.4833, 20.8333],
-    'أجدابيا': [30.75, 20.2167],
-    'الكفرة': [24.1833, 23.3],
-    'غات': [24.9667, 10.1833],
-    'أوباري': [26.5833, 12.7333],
-    'نالوت': [31.8667, 10.9833],
-    'يفرن': [32.0833, 12.5333]
-  };
-
-  function addLibyaCities() {
-    var citySel = document.getElementById('city');
-    if (!citySel) return;
-    if (citySel.dataset.libyaAdded) return;
-
-    var current = citySel.value;
-    citySel.innerHTML = '';
-    Object.keys(LIBYA_CITIES).forEach(function (name) {
-      var o = document.createElement('option');
-      o.value = name;
-      o.textContent = name;
-      citySel.appendChild(o);
-    });
-    citySel.value = current || 'طرابلس';
-    citySel.dataset.libyaAdded = '1';
-    toast('تمت إضافة ٢٥ مدينة ليبية 🇱🇾');
-  }
-
-  /* ═══════════════════════════════════════════════
-     2) السنن والآداب
-     ═══════════════════════════════════════════════ */
+  /* ═══ السنن والآداب ═══ */
   var SUNAN = {
     rawatib: [
-      { t: 'ركعتان قبل الفجر', n: '2', time: 'قبل الفجر', f: 'خير من الدنيا وما فيها', s: 'رواه مسلم من حديث عائشة رضي الله عنها' },
-      { t: '4 ركعات قبل الظهر + 2 بعدها', n: '6', time: 'قبل وبعد الظهر', f: 'من حافظ عليها بنى الله له بيتًا في الجنة', s: 'رواه الترمذي وأبو داود' },
-      { t: '2 ركعات بعد المغرب', n: '2', time: 'بعد المغرب', f: 'من السنن المؤكدة', s: 'متفق عليه' },
-      { t: '2 ركعات بعد العشاء', n: '2', time: 'بعد العشاء', f: 'من السنن المؤكدة', s: 'رواه الترمذي' }
+      { t: 'ركعتان قبل الفجر', f: 'خير من الدنيا وما فيها', s: 'رواه مسلم من حديث عائشة رضي الله عنها' },
+      { t: '4 ركعات قبل الظهر + 2 بعدها', f: 'من حافظ عليها بنى الله له بيتًا في الجنة', s: 'رواه الترمذي وأبو داود' },
+      { t: '2 ركعات بعد المغرب', f: 'من السنن المؤكدة', s: 'متفق عليه' },
+      { t: '2 ركعات بعد العشاء', f: 'من السنن المؤكدة', s: 'رواه الترمذي' }
     ],
     friday: [
       { t: 'الاغتسال', f: 'غسل يوم الجمعة واجب على كل محتلم', s: 'متفق عليه' },
@@ -1845,13 +1795,11 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         <h1>سنن النبي ﷺ</h1>
         <p>محتوى للقراءة والاطلاع، مع بيان المصادر.</p>
       </div>
-
       <div class="sunan-tabs">
         <button class="sunan-tab active" data-s="rawatib">السنن الرواتب</button>
         <button class="sunan-tab" data-s="friday">سنن الجمعة</button>
         <button class="sunan-tab" data-s="daily">سنن يومية</button>
       </div>
-
       <div class="sunan-list" id="sunanList"></div>
     `;
     main.appendChild(sec);
@@ -1882,9 +1830,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     }).join('');
   }
 
-  /* ═══════════════════════════════════════════════
-     3) أدعية من القرآن
-     ═══════════════════════════════════════════════ */
+  /* ═══ أدعية من القرآن ═══ */
   var QURAN_DUAA = [
     { t: 'دعاء سيدنا آدم', a: 'رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ', s: 'الأعراف · 23' },
     { t: 'دعاء سيدنا نوح', a: 'رَّبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَن دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ', s: 'نوح · 28' },
@@ -1895,7 +1841,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     { t: 'دعاء المؤمنين', a: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', s: 'البقرة · 201' },
     { t: 'دعاء التوبة', a: 'رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ', s: 'الأعراف · 23' },
     { t: 'دعاء الحفظ', a: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', s: 'آل عمران · 173' },
-    { t: 'دعاء الفرج', a: 'لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ', s: 'الأنبياء · 87' },
+    { t: 'دعاء الفرج', a: 'لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ', s: 'الأنبياء · 87' },
     { t: 'دعاء الرزق', a: 'رَبَّنَا أَنزِلْ عَلَيْنَا مَائِدَةً مِّنَ السَّمَاءِ تَكُونُ لَنَا عِيدًا', s: 'المائدة · 114' },
     { t: 'دعاء الهداية', a: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', s: 'الفاتحة · 6' }
   ];
@@ -1938,9 +1884,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     });
   }
 
-  /* ═══════════════════════════════════════════════
-     4) المصادر والتوثيق
-     ═══════════════════════════════════════════════ */
+  /* ═══ المصادر والتوثيق ═══ */
   function buildSources() {
     if ($('#sourcesSection')) return;
     var main = document.querySelector('.main');
@@ -1987,9 +1931,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     main.appendChild(sec);
   }
 
-  /* ═══════════════════════════════════════════════
-     5) إضافة أزرار التنقل
-     ═══════════════════════════════════════════════ */
+  /* ═══ إضافة أزرار التنقل ═══ */
   function addNav() {
     var sideNav = document.querySelector('.side-nav');
     var mobileNav = document.querySelector('.mobile-nav');
@@ -2008,28 +1950,28 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       b.dataset.view = it.v;
       b.innerHTML = '<span>' + it.i + '</span> ' + it.l;
       sideNav.appendChild(b);
-    });
 
-    items.forEach(function (it) {
-      var b = document.createElement('button');
-      b.dataset.view = it.v;
-      b.innerHTML = '<span>' + it.i + '</span>' + it.l;
-      mobileNav.appendChild(b);
-    });
+      var mb = document.createElement('button');
+      mb.dataset.view = it.v;
+      mb.innerHTML = '<span>' + it.i + '</span>' + it.l;
+      mobileNav.appendChild(mb);
 
-    $$('[data-view]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var v = btn.dataset.view;
-        if (v === 'sunan-page') buildSunan();
-        if (v === 'quran-duaa') buildQuranDuaa();
-        if (v === 'sources') buildSources();
-      });
+      function openView() {
+        $$('.view').forEach(function (v) { v.classList.remove('active'); });
+        $$('.nav-item').forEach(function (btn) { btn.classList.remove('active'); });
+        b.classList.add('active');
+        mb.classList.add('active');
+        if (it.v === 'sunan-page') buildSunan();
+        if (it.v === 'quran-duaa') buildQuranDuaa();
+        if (it.v === 'sources') buildSources();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      b.onclick = openView;
+      mb.onclick = openView;
     });
   }
 
-  /* ═══════════════════════════════════════════════
-     التهيئة
-     ═══════════════════════════════════════════════ */
+  /* ═══ التهيئة ═══ */
   addNav();
-  addLibyaCities();
 })();
