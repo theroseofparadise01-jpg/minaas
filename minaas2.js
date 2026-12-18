@@ -60,8 +60,8 @@ var lastAyahEl=null;
 
 /* ── التنقل ── */
 var BUILD={},INIT={};
-function mk(id){var s=document.createElement("section");s.className="view";s.id=id;var a=$("#favorites");if(a)a.parentNode.insertBefore(s,a);else $(".main").appendChild(s);return s;}
-function setView(name){var sec=document.getElementById(name);if(!sec&&BUILD[name])sec=mk(name);if(!sec)return;if(BUILD[name]&&!built[name]){sec.innerHTML=BUILD[name]();built[name]=true;}$$(".view").forEach(function(v){v.classList.toggle("active",v.id===name);});$$("[data-view]").forEach(function(b){b.classList.toggle("active",b.dataset.view===name);});window.scrollTo({top:0,behavior:"instant"});if(INIT[name])INIT[name]();}
+function mk(id){var s=document.createElement("section");s.className="view";s.id=id;s.dataset.created="1";var a=$("#favorites");if(a)a.parentNode.insertBefore(s,a);else $(".main").appendChild(s);return s;}
+function setView(name){var sec=document.getElementById(name);if(!sec&&BUILD[name])sec=mk(name);if(!sec)return;if(BUILD[name]&&!built[name]&&sec.dataset.created==="1"){sec.innerHTML=BUILD[name]();built[name]=true;}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(b)setView(b.dataset.view);});
 
 /* ── الأذكار ── */
