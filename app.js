@@ -781,3 +781,112 @@ setInterval(checkBadges, 30000);
     if (typeof initTasks === 'function') initTasks();
   }, 300);
 })();
+/* ═══ مِئناس — الإصلاح النهائي (يبني كل الناقص) ═══ */
+(function () {
+  "use strict";
+  try {
+    var main = document.querySelector('.main');
+    var anchor = document.getElementById('favorites');
+    if (!main) return;
+
+    /* ── 1) بناء الأقسام الناقصة (ids تطابق data-view) ── */
+    function ensure(id, html) {
+      if (document.getElementById(id)) return;
+      var s = document.createElement('section');
+      s.className = 'view'; s.id = id; s.innerHTML = html;
+      if (anchor) main.insertBefore(s, anchor); else main.appendChild(s);
+    }
+
+    ensure('prayer', '<div class="page-intro"><span class="eyebrow">حان وقت الصلاة</span><h1>المواقيت والأذان</h1><p>بتوقيت ليبيا وبأصوات مؤذنين تختارها.</p></div><div class="prayer-grid"><div class="next-prayer-card"><small>الصلاة القادمة</small><h2 id="nextPrayerName">...</h2><div class="countdown" id="nextPrayerCount">--:--:--</div><div class="city-line">📍 <span id="cityName">جاري التحديد...</span></div></div><div class="prayer-times-list" id="prayerTimesList"><div class="empty-state">جاري جلب المواقيت...</div></div></div><div class="adhan-panel"><div class="adhan-title">🎙️ صوت الأذان</div><select id="adhanSelect" class="adhan-select"><option value="https://www.islamcan.com/audio/adhan/azan2.mp3">الشيخ علي ملا — المسجد الحرام</option><option value="https://www.islamcan.com/audio/adhan/azan1.mp3">الشيخ عبد الباسط — المسجد النبوي</option><option value="https://www.islamcan.com/audio/adhan/azan3.mp3">الشيخ رفعت</option><option value="https://www.islamcan.com/audio/adhan/azan4.mp3">الشيخ الطبلاوي</option></select><div class="adhan-controls"><button class="soft-btn" id="adhanPlay">▶ تشغيل الآن</button><button class="soft-btn" id="adhanStop">⏹ إيقاف</button></div><audio id="adhanAudio" preload="none"></audio></div>');
+
+    ensure('qibla', '<div class="page-intro"><span class="eyebrow">اتجاهك إلى البيت الحرام</span><h1>القبلة الصوتية</h1><p>لا تنظر للشاشة… <b>أصغِ للصوت</b>. كلما اقتربت من القبلة صار الصوت أوضح.</p></div><div class="qibla-stage"><div class="qibla-dial" id="qiblaDial"><div class="qibla-ring"></div><div class="qibla-ring inner"></div><div class="qibla-needle" id="qiblaNeedle"><span>🕋</span></div><div class="qibla-center" id="qiblaCenter">؟</div></div><div class="qibla-degree" id="qiblaDegree">—</div><div class="qibla-status" id="qiblaStatus">اضغط «ابدأ» وحدّد موقعك</div><div class="qibla-actions"><button class="primary-btn" id="qiblaStart">ابدأ تحديد القبلة</button><button class="soft-btn" id="qiblaSound">🔊 الصوت: مفعّل</button></div><p class="qibla-note">💡 على الآيفون: حرّك هاتفك على شكل ∞ لمعايرة البوصلة.</p></div>');
+
+    ensure('fasting', '<div class="page-intro"><span class="eyebrow">الاثنين والخميس والأيام البيض</span><h1>سجّل صيامك</h1><p>القليل الدائم خير من الكثير المنقطع.</p></div><div class="fast-stats"><div class="fast-stat"><b id="fastStreak">٠</b><small>أيام متتالية</small></div><div class="fast-stat"><b id="fastMonth">٠</b><small>هذا الشهر</small></div><div class="fast-stat"><b id="fastTotal">٠</b><small>الإجمالي</small></div></div><div class="hijri-card"><div class="hijri-date" id="hijriDate">...</div><div class="hijri-tip" id="hijriTip"></div><button class="primary-btn" id="fastToggle">سجّلت صيام اليوم ✓</button></div><div class="fast-month-grid" id="fastMonthGrid"></div>');
+
+    ensure('tasks', '<div class="page-intro"><span class="eyebrow">وردك اليومي</span><h1>مهام اليوم</h1><p>نظّم عبادتك، وتابع تقدّمك.</p></div><div class="task-ring-wrap"><svg class="task-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"></circle><circle cx="60" cy="60" r="52" class="ring-fg" id="taskRing"></circle></svg><div class="task-ring-label"><b id="taskPct">٠٪</b><small id="taskCount">٠ من ٠</small></div></div><div class="task-add"><input type="text" id="taskInput" placeholder="أضف مهمة…"><button class="soft-btn" id="taskAddBtn">إضافة</button></div><div class="task-list" id="taskList"></div>');
+
+    /* ── 2) إضافة الأزرار الناقصة للقوائم ── */
+    var side = document.querySelector('.side-nav');
+    var mob = document.querySelector('.mobile-nav');
+    [['prayer', '🕌', 'المواقيت'], ['qibla', '🕋', 'القبلة'], ['fasting', '🌙', 'الصيام'], ['tasks', '✓', 'مهامي']].forEach(function (n) {
+      if (side && !side.querySelector('[data-view="' + n[0] + '"]')) {
+        var b = document.createElement('button'); b.className = 'nav-item'; b.dataset.view = n[0];
+        b.innerHTML = '<span>' + n[1] + '</span> ' + n[2]; side.appendChild(b);
+      }
+      if (mob && !mob.querySelector('[data-view="' + n[0] + '"]')) {
+        var m = document.createElement('button'); m.dataset.view = n[0];
+        m.innerHTML = '<span>' + n[1] + '</span>' + n[2]; mob.appendChild(m);
+      }
+    });
+
+    /* ── 3) إصلاح السنن/الأدعية/المصادر/الإنجازات (ids تطابق data-view) ── */
+    var SUNAN_DATA = {
+      rawatib: [["ركعتان قبل الفجر", "خير من الدنيا وما فيها", "رواه مسلم"], ["4 ركعات قبل الظهر و2 بعدها", "بنى الله له بيتًا في الجنة", "رواه الترمذي"], ["2 ركعات بعد المغرب", "من السنن المؤكدة", "متفق عليه"], ["2 ركعات بعد العشاء", "من السنن المؤكدة", "رواه الترمذي"]],
+      friday: [["الاغتسال", "«غسل يوم الجمعة واجب على كل محتلم»", "متفق عليه"], ["السواك", "من السنن المرغّب فيها", "رواه البخاري"], ["التطيب وأحسن الثياب", "من السنن", "فتاوى ابن باز"], ["التبكير إلى المسجد", "«فكأنما قرّب بدنة»", "رواه البخاري ومسلم"], ["قراءة سورة الكهف", "«أضاء له من النور ما بين الجمعتين»", "صححه الألباني"]],
+      daily: [["الوتر", "«اجعلوا آخر صلاتكم بالليل وترًا»", "متفق عليه"], ["ركعتا الضحى", "«يصبح على كل سلامى صدقة»", "رواه مسلم"], ["آية الكرسي قبل النوم", "«لم يزل عليه من الله حافظ»", "رواه البخاري"], ["الدعاء بين الأذان والإقامة", "«لا يُرد»", "رواه أبو داود"]]
+    };
+    var DUAA_DATA = [["دعاء آدم", "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ", "الأعراف · 23"], ["دعاء موسى", "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", "طه · 25-26"], ["دعاء يونس", "لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ", "الأنبياء · 87"], ["دعاء المؤمنين", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً", "البقرة · 201"], ["دعاء الحفظ", "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "آل عمران · 173"]];
+    var BADGE_LIST = [["📖", "أول قراءة", "حفظت علامة في القرآن", "minaas-bm"], ["📿", "٣٣ تسبيحة", "أتممت 33 تسبيحة", "count33"], ["💯", "١٠٠ تسبيحة", "أتممت 100 تسبيحة", "count100"], ["🌙", "أيام الصيام", "سجّلت 3 أيام صيام", "fast3"], ["✓", "يوم مثمر", "أنجزت 5 مهام", "tasks5"], ["🎧", "مستمع خاشع", "استمعت لسورة كاملة", "minaas-listened-surah"]];
+    var AR2 = function (n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+
+    function makeSection(id, html) {
+      var s = document.getElementById(id);
+      if (!s) { s = document.createElement('section'); s.className = 'view'; s.id = id; main.appendChild(s); }
+      s.innerHTML = html; return s;
+    }
+    function openSunan() {
+      var s = makeSection('dyn-sunan', '<div class="page-intro"><span class="eyebrow">السنن والآداب</span><h1>سنن النبي ﷺ</h1><p>مع بيان المصادر.</p></div><div class="sunan-tabs"><button class="sunan-tab active" data-s="rawatib">الرواتب</button><button class="sunan-tab" data-s="friday">سنن الجمعة</button><button class="sunan-tab" data-s="daily">سنن يومية</button></div><div class="sunan-list" id="sunanList"></div>');
+      s.classList.add('active');
+      var render = function (kind) {
+        document.getElementById('sunanList').innerHTML = SUNAN_DATA[kind].map(function (x, i) {
+          return '<article class="sunan-card"><div class="sunan-head"><span class="sunan-num">' + AR2(i + 1) + '</span><h3>' + x[0] + '</h3></div><p class="sunan-text">' + x[1] + '</p><div class="sunan-source">📚 ' + x[2] + '</div></article>';
+        }).join('');
+      };
+      s.querySelectorAll('.sunan-tab').forEach(function (t) {
+        t.onclick = function () { s.querySelectorAll('.sunan-tab').forEach(function (x) { x.classList.remove('active'); }); t.classList.add('active'); render(t.dataset.s); };
+      });
+      render('rawatib');
+    }
+    function openDuaa() {
+      var s = makeSection('dyn-duaa', '<div class="page-intro"><span class="eyebrow">أدعية من القرآن الكريم</span><h1>ادعُ بما علّمك الله</h1></div><div class="duaa-list">' + DUAA_DATA.map(function (d, i) {
+        return '<article class="duaa-card"><div class="duaa-head"><span class="duaa-num">' + AR2(i + 1) + '</span><h3>' + d[0] + '</h3></div><p class="duaa-text">' + d[1] + '</p><div class="duaa-source">📖 ' + d[2] + '</div><button class="duaa-copy" data-t="' + d[1] + '">📋 نسخ</button></article>';
+      }).join('') + '</div>');
+      s.classList.add('active');
+      s.querySelectorAll('.duaa-copy').forEach(function (b) {
+        b.onclick = function () { navigator.clipboard.writeText(b.dataset.t); showToast("تم نسخ الدعاء 📋"); };
+      });
+    }
+    function openSources() {
+      var s = makeSection('dyn-sources', '<div class="page-intro"><span class="eyebrow">المصادر والتوثيق</span><h1>مصادر مِئناس</h1></div><div class="sources-list"><article class="source-card"><h3>📖 القرآن الكريم</h3><p>النص والتفسير من <b>مجمع الملك فهد</b> — AlQuran Cloud API</p></article><article class="source-card"><h3>🕌 المواقيت</h3><p>من <b>Aladhan API</b> — طريقة <b>الأوقاف ليبيا</b></p></article><article class="source-card"><h3>📿 الأذكار</h3><p>من <b>حصن المسلم</b> — القحطاني، بتخريج البخاري ومسلم</p></article><article class="source-card"><h3>🎙️ التلاوات</h3><p>من <b>islamic.network</b> — 10 قرّاء</p></article></div>');
+      s.classList.add('active');
+    }
+    function openBadges() {
+      var earned = JSON.parse(localStorage.getItem("minaas-badges") || "[]");
+      var c = Number(localStorage.getItem("minaas-count") || 0);
+      var fast = JSON.parse(localStorage.getItem("minaas-fast") || "[]");
+      var s = makeSection('badges-page', '<div class="page-intro"><span class="eyebrow">إنجازاتك الإيمانية</span><h1>🏆 إنجازاتي</h1><p>كل طاعة تقربك من الله.</p></div><div class="badges-grid">' + BADGE_LIST.map(function (b) {
+        var got = b[3] === "count33" ? c >= 33 : b[3] === "count100" ? c >= 100 : b[3] === "fast3" ? fast.length >= 3 : b[3] === "tasks5" ? false : !!localStorage.getItem(b[3]);
+        return '<div class="badge-card ' + (got || earned.indexOf(b[3]) !== -1 ? 'earned' : 'locked') + '"><div class="badge-icon">' + b[0] + '</div><h3>' + b[1] + '</h3><p>' + b[2] + '</p><span class="badge-status">' + (got || earned.indexOf(b[3]) !== -1 ? '✓ مكتسبة' : '🔒 مقفلة') + '</span></div>';
+      }).join('') + '</div>');
+      s.classList.add('active');
+    }
+
+    /* ── 4) ربط الأزرار الموجودة (السنن/أدعية/مصادر/إنجازاتي) ── */
+    var map = { 'dyn-sunan': openSunan, 'dyn-duaa': openDuaa, 'dyn-sources': openSources, 'badges-page': openBadges };
+    Object.keys(map).forEach(function (v) {
+      document.querySelectorAll('[data-view="' + v + '"]').forEach(function (b) { b.onclick = map[v]; });
+    });
+
+    /* ── 5) تشغيل وظائف المواقيت/القبلة/الصيام/المهام ── */
+    setTimeout(function () {
+      try { if (typeof initPrayer === 'function') initPrayer(); } catch (e) {}
+      try { if (typeof initQibla === 'function') initQibla(); } catch (e) {}
+      try { if (typeof initFasting === 'function') initFasting(); } catch (e) {}
+      try { if (typeof initTasks === 'function') initTasks(); } catch (e) {}
+    }, 400);
+
+    console.log("✅ مِئناس: الإصلاح النهائي شغال");
+  } catch (err) {
+    console.error("❌ خطأ في الإصلاح:", err);
+  }
+})();
