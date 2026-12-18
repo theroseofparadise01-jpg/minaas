@@ -953,3 +953,17 @@ body.dark .daily-duaa-card{background:linear-gradient(135deg,#1e3a5f,#312e81)}
 body.dark .daily-duaa-text{color:#f1dce8}
 .jumua-list{display:grid;gap:14px}
 @media(max-width:760px){.friday-duaa-text,.daily-duaa-text{font-size:20px}}
+/* ═══ آية اليوم + استمع + زاد ═══ */
+.ayah-card{background:linear-gradient(135deg,#1a237e,#4a148c);color:#fff;padding:24px;border-radius:20px;margin:20px 0}
+.ayah-text{font-size:22px;line-height:2;font-family:'Amiri','Traditional Arabic',serif;margin:12px 0;text-align:center}
+.ayah-source{font-size:13px;opacity:0.8;text-align:center;margin-bottom:12px}
+.ayah-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.listen-card{background:#fff;border-radius:20px;padding:20px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.listen-sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.listen-card select{width:100%;padding:10px;margin:6px 0;border:1px solid #e0e0e0;border-radius:10px;background:#f8f9fa}
+.listen-card .primary-btn{width:100%;margin-top:10px}
+.zad-card{background:#fff;border-radius:20px;padding:20px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.zad-intro{color:var(--muted);margin-bottom:14px;font-size:15px}
+.zad-item{background:#f0f4ff;border-right:4px solid #e91e63;padding:12px 16px;border-radius:10px;margin-bottom:10px}
+.zad-item strong{display:block;color:#e91e63;font-size:13px;margin-bottom:4px}
+.zad-item span{font-size:15px;color:#333}
