@@ -51,20 +51,20 @@ BUILD.favorites=function(){return '<div class="page-intro"><h1>محفوظاتي<
 INIT.favorites=function(){var all=[];Object.keys(dhikrData).forEach(function(k){all=all.concat(dhikrData[k]);});var items=all.filter(function(d){return favorites.indexOf(d.id)!==-1;});$("#favoriteList").innerHTML=items.length?items.map(function(d){return '<article class="dhikr-card"><div class="dhikr-text">'+d.text+'</div></article>';}).join(""):'<div class="empty-state">لم تحفظي أي ذكر.</div>';};
 
 BUILD.quran=function(){return '<div class="page-intro"><h1>القرآن الكريم</h1></div><div id="qMain"><input type="text" id="qSearch" placeholder="🔍 ابحث..."><div class="surah-grid" id="qList">جاري التحميل...</div></div><div id="qReader" hidden><div class="reader-bar"><button class="soft-btn" id="qBack">→ رجوع</button><strong id="qTitle"></strong></div><article class="dhikr-card mushaf"><div id="qText"></div></article></div>';};
-INIT.quran=function(){if($("#qBack")&&!$("#qBack").dataset._b){$("#qBack").dataset._b="1";$("#qBack").onclick=function(){$("#qReader").hidden=true;$("#qMain").hidden=false;};$("#qSearch").addEventListener("input",function(e){var q=e.target.value.trim();drawList(!q?surahs:surahs.filter(function(s){return s.name.indexOf(q)!==-1;}));});}if(surahs.length){drawList(surahs);return;}fetch(QAPI+"/surah").then(function(r){return r.json();}).then(function(j){surahs=j.data;drawList(surahs);}).catch(function(){$("#qList").innerHTML='<div class="empty-state">تعذّر التحميل.</div>';});};
+INIT.quran=function(){if($("#qBack")&&!$("#qBack").dataset._b){$("#qBack").dataset._b="1";$("#qBack").onclick=function(){$("#qReader").hidden=true;$("#qMain").hidden=false;};$("#qSearch").addEventListener("input",function(e){var q=e.target.value.trim();drawList(!q?surahs:surahs.filter(function(s){return s.name.indexOf(q)!==-1;}));});}if(surahs.length){drawList(surahs);return;}fetch(QAPI+"/surah?t="+Date.now()).then(function(r){return r.json();}).then(function(j){surahs=j.data;drawList(surahs);}).catch(function(){$("#qList").innerHTML='<div class="empty-state">تعذّر التحميل.</div>';});};
 function drawList(list){$("#qList").innerHTML=list.map(function(s){return '<button class="surah-chip" data-n="'+s.number+'"><span class="sc-num">'+AR(s.number)+'</span><span class="sc-name">'+s.name.replace("سُورَةُ ","")+'</span></button>';}).join("");$$(".surah-chip").forEach(function(b){b.onclick=function(){openSurah(+b.dataset.n);};});}
-function openSurah(n){curSurah=n;var s=surahs.find(function(x){return x.number===n;});$("#qMain").hidden=true;$("#qReader").hidden=false;$("#qTitle").textContent=s.name;$("#qText").innerHTML='<div class="empty-state">جاري التحميل...</div>';fetch(QAPI+"/surah/"+n+"/quran-uthmani").then(function(r){return r.json();}).then(function(j){$("#qText").innerHTML=j.data.ayahs.map(function(a){return '<span class="ayah">'+a.text+'</span> ';}).join("");}).catch(function(){$("#qText").innerHTML='<div class="empty-state">فشل التحميل.</div>';});}
+function openSurah(n){curSurah=n;var s=surahs.find(function(x){return x.number===n;});$("#qMain").hidden=true;$("#qReader").hidden=false;$("#qTitle").textContent=s.name;$("#qText").innerHTML='<div class="empty-state">جاري التحميل...</div>';fetch(QAPI+"/surah/"+n+"/quran-uthmani?t="+Date.now()).then(function(r){return r.json();}).then(function(j){$("#qText").innerHTML=j.data.ayahs.map(function(a){return '<span class="ayah">'+a.text+'</span> ';}).join("");}).catch(function(){$("#qText").innerHTML='<div class="empty-state">فشل التحميل.</div>';});}
 
 BUILD.prayer=function(){return '<div class="page-intro"><h1>المواقيت</h1></div><div class="prayer-card"><select id="citySel" class="adhan-select">'+Object.keys(LIBYA_CITIES).map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("")+'</select><div class="ptable" id="ptable"></div><div class="ptcount" id="ptCount">—</div></div>';};
 INIT.prayer=function(){if($("#citySel").dataset._b)return;$("#citySel").dataset._b="1";$("#citySel").onchange=function(){loadPrayer(LIBYA_CITIES[this.value][0],LIBYA_CITIES[this.value][1],this.value);};loadPrayer(LIBYA_CITIES[$("#citySel").value][0],LIBYA_CITIES[$("#citySel").value][1],$("#citySel").value);};
-function loadPrayer(lat,lng,city){var d=new Date();var dd=String(d.getDate()).padStart(2,"0"),mm=String(d.getMonth()+1).padStart(2,"0"),yy=d.getFullYear();fetch(ADHAN_API+"/timings/"+dd+"-"+mm+"-"+yy+"?latitude="+lat+"&longitude="+lng+"&method=5").then(function(r){return r.json();}).then(function(j){prayerTimings=j.data.timings;renderPrayer();}).catch(function(){$("#ptable").innerHTML='<div class="empty-state">تعذّر</div>';});}
+function loadPrayer(lat,lng,city){var d=new Date();var dd=String(d.getDate()).padStart(2,"0"),mm=String(d.getMonth()+1).padStart(2,"0"),yy=d.getFullYear();fetch(ADHAN_API+"/timings/"+dd+"-"+mm+"-"+yy+"?latitude="+lat+"&longitude="+lng+&method=5&_t="+Date.now()).then(function(r){return r.json();}).then(function(j){prayerTimings=j.data.timings;renderPrayer();}).catch(function(){$("#ptable").innerHTML='<div class="empty-state">تعذّر</div>';});}
 function renderPrayer(){var names={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};var now=new Date(),cur=now.getHours()*60+now.getMinutes();var toM=function(t){var p=t.split(":");return +p[0]*60+ +p[1];};var nextP=null,minD=Infinity;Object.keys(names).forEach(function(k){var df=toM(prayerTimings[k])-cur;if(df>=0&&df<minD){minD=df;nextP=k;}});$("#ptable").innerHTML=Object.keys(names).map(function(k){return '<div class="ptrow '+(k===nextP?"active":"")+'"><span>'+names[k]+'</span><b>'+AR(prayerTimings[k].slice(0,5))+'</b></div>';}).join("");}
 
 BUILD.qibla=function(){return '<div class="page-intro"><h1>القبلة</h1></div><div class="qibla-stage"><div class="qibla-dial"><div class="qibla-center">🕋</div></div><div class="qibla-status" id="qiblaStatus">اضغط ابدأ</div><div class="qibla-actions"><button class="primary-btn" id="qiblaStart">ابدأ</button></div></div>';};
 INIT.qibla=function(){if($("#qiblaStart").dataset._b)return;$("#qiblaStart").dataset._b="1";$("#qiblaStart").onclick=function(){navigator.geolocation.getCurrentPosition(function(p){var d2r=Math.PI/180,f1=p.coords.latitude*d2r,f2=KAABA.lat*d2r,dl=(KAABA.lng-p.coords.longitude)*d2r;qBearing=(Math.atan2(Math.sin(dl),Math.cos(f1)*Math.tan(f2)-Math.sin(f1)*Math.cos(dl))*180/Math.PI+360)%360;$("#qiblaStatus").textContent="اتجاه القبلة: "+AR(Math.round(qBearing))+"°";},function(){showToast("يجب السماح بالموقع");});};};
 
 BUILD.fasting=function(){return '<div class="page-intro"><h1>الصيام</h1></div><div class="hijri-card"><div class="hijri-date" id="hijriDate">...</div><button class="primary-btn" id="fastToggle">سجّل صيام اليوم</button></div>';};
-INIT.fasting=function(){var now=new Date(),dd=String(now.getDate()).padStart(2,"0"),mm=String(now.getMonth()+1).padStart(2,"0"),yy=now.getFullYear();fetch(ADHAN_API+"/gToH?date="+dd+"-"+mm+"-"+yy).then(function(r){return r.json();}).then(function(d){var h=d.data.hijri;$("#hijriDate").textContent=AR(h.day)+" "+h.month.ar+" "+AR(h.year)+" هـ";}).catch(function(){$("#hijriDate").textContent="تعذّر";});if(!$("#fastToggle").dataset._b){$("#fastToggle").dataset._b="1";$("#fastToggle").onclick=function(){var k=dateKey(new Date());if(fastLog.has(k))fastLog.delete(k);else fastLog.add(k);localStorage.setItem("minaas-fast",JSON.stringify([].slice.call(fastLog)));showToast(fastLog.has(k)?"تقبّل الله 🌙":"أُلغِي");};}};
+INIT.fasting=function(){var now=new Date(),dd=String(now.getDate()).padStart(2,"0"),mm=String(now.getMonth()+1).padStart(2,"0"),yy=now.getFullYear();fetch(ADHAN_API+"/gToH?date="+dd+"-"+mm+"-"+yy+"&_t="+Date.now()).then(function(r){return r.json();}).then(function(d){var h=d.data.hijri;$("#hijriDate").textContent=AR(h.day)+" "+h.month.ar+" "+AR(h.year)+" هـ";}).catch(function(){$("#hijriDate").textContent="تعذّر";});if(!$("#fastToggle").dataset._b){$("#fastToggle").dataset._b="1";$("#fastToggle").onclick=function(){var k=dateKey(new Date());if(fastLog.has(k))fastLog.delete(k);else fastLog.add(k);localStorage.setItem("minaas-fast",JSON.stringify([].slice.call(fastLog)));showToast(fastLog.has(k)?"تقبّل الله 🌙":"أُلغِي");};}};
 
 var DEFAULT_TASKS=["قراءة القرآن","أذكار الصباح","أذكار المساء","33 تسبيحة"];
 function getTasks(){var today=dateKey(new Date());var tasks=JSON.parse(localStorage.getItem("minaas-tasks")||"{}");if(!tasks[today]){tasks[today]=DEFAULT_TASKS.map(function(t){return {text:t,done:false};});localStorage.setItem("minaas-tasks",JSON.stringify(tasks));}return {tasks:tasks,today:today};}
@@ -196,17 +196,20 @@ function buildJumuaPage(){
 /* ── 5) دعاء الجمعة (يتغير كل جمعة) ── */
 function setFridayDuaa(){
  var today=new Date();
- if(today.getDay()!==5)return; // الجمعة فقط = 5
+ if(today.getDay()!==5 && today.getDay()!==6)return;
  var weekNum=Math.floor((today-new Date(today.getFullYear(),0,1))/604800000);
  var dua=FRIDAY_DUAA[weekNum%FRIDAY_DUAA.length];
  var home=$("#home");
- if(!home||$("#fridayDuaaCard"))return;
+ if(!home)return;
+ var old=document.getElementById("fridayDuaaCard");
+ if(old)old.remove();
  var card=document.createElement("div");
  card.className="zad-card friday-card";
  card.id="fridayDuaaCard";
  card.innerHTML='<h2>🌸 دعاء الجمعة</h2><p class="friday-duaa-text">'+dua+'</p><small style="color:var(--muted);font-size:12px">دعاء يتجدد كل جمعة — شاركه مع من تحب 🤍</small>';
- var anchor=home.querySelector(".daily-quote");
- if(anchor)anchor.insertAdjacentElement("afterend",card);
+ var target=home.querySelector(".daily-quote")||home.querySelector("#zadCard")||home.querySelector(".page-intro")||home.firstElementChild;
+ if(target)target.insertAdjacentElement("afterend",card);
+ else home.insertBefore(card,home.firstChild);
 }
 
 /* ── 6) دعاء يومي في الصفحة الرئيسية ── */
@@ -215,13 +218,16 @@ function setDailyDuaa(){
  var dayNum=Math.floor((today-new Date(today.getFullYear(),0,0))/86400000);
  var dua=DAILY_DUAA[dayNum%DAILY_DUAA.length];
  var home=$("#home");
- if(!home||$("#dailyDuaaCard"))return;
+ if(!home)return;
+ var old=document.getElementById("dailyDuaaCard");
+ if(old)old.remove();
  var card=document.createElement("div");
  card.className="zad-card daily-duaa-card";
  card.id="dailyDuaaCard";
  card.innerHTML='<h2>🤲 دعاء اليوم</h2><p class="daily-duaa-text">'+dua+'</p><small style="color:var(--muted);font-size:12px">دعاء يتجدد كل يوم — شاركه مع من تحب 🤍</small>';
- var anchor=home.querySelector("#zadCard")||home.querySelector(".daily-quote");
- if(anchor)anchor.insertAdjacentElement("afterend",card);
+ var target=home.querySelector("#zadCard")||home.querySelector(".daily-quote")||home.querySelector(".page-intro")||home.firstElementChild;
+ if(target)target.insertAdjacentElement("afterend",card);
+ else home.insertBefore(card,home.firstChild);
 }
 
 /* ── 7) إضافة الأزرار للقائمة ── */
@@ -244,4 +250,25 @@ function init(){
  setDailyDuaa();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+
+/* ═══ تحديث Service Worker تلقائياً ═══ */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      reg.addEventListener('updatefound', function(){
+        var newWorker=reg.installing;
+        newWorker.addEventListener('statechange', function(){
+          if(newWorker.state==='installed' && navigator.serviceWorker.controller){
+            if(confirm('يوجد تحديث جديد للموقع. هل تريد التحديث الآن؟')){
+              newWorker.postMessage('SKIP_WAITING');
+              window.location.reload();
+            }
+          }
+        });
+      });
+    }).catch(function(e){
+      console.log('SW registration failed:', e);
+    });
+  });
+}
 })();
