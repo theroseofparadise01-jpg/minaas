@@ -388,7 +388,7 @@ function buildHome(){
     var loadAyah=function(){var n=1+Math.floor(Math.random()*6236);fetch(QAPI+"/ayah/"+n+"/editions/quran-uthmani,ar.muyassar?t="+Date.now()).then(function(r){return r.json();}).then(function(j){if(!j.data)return;cn=n;var a=j.data[0];$("#maText").innerHTML=a.text+' <span class="ma-ref">[سورة '+a.surah.name+' · '+AR(a.numberInSurah)+']</span>';$("#maPlay").textContent="▶ استماع";}).catch(function(){$("#maText").textContent="تعذّر التحميل.";});};
     loadAyah();
     var mn=$("#maNext");if(mn)mn.onclick=loadAyah;
-    var mp=$("#maPlay");if(mp)mp.onclick=function(){if(!cn)return;if(au.paused){var fa=String(cn).padStart(3,'0');au.src="https://www.everyayah.com/data/Alafasy_128kbps/"+fa+".mp3";au.play().catch(function(){toast("تعذّر التشغيل");});this.textContent="⏸ إيقاف";}else{au.pause();this.textContent="▶ استماع";}};
+    var mp=$("#maPlay");if(mp)mp.onclick=function(){if(!cn)return;if(au.paused){au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+cn+".mp3";au.play().catch(function(){toast("تعذّر التشغيل");});this.textContent="⏸ إيقاف";}else{au.pause();this.textContent="▶ استماع";}};
   }
   if(!$("#minaasSuggest")){
     var h=new Date().getHours(),sug=(h>=4&&h<11)?{k:"morning",ar:"أذكار الصباح",ic:"☀️"}:(h<18?{k:"evening",ar:"أذكار المساء",ic:"🌤️"}:(h<21?{k:"evening",ar:"أذكار المساء",ic:"🌙"}:{k:"sleep",ar:"أذكار النوم",ic:"😴"}));
