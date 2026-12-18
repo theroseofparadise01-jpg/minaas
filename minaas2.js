@@ -88,8 +88,8 @@ INIT.favorites=function(){var all=[];Object.keys(dhikrData).forEach(function(k){
 
 /* ═══ القرآن الكريم — كامل: قراءة + تفسير + علامات + تلوين + نسخ ═══ */
 /* ملاحظة: المحتوى موجود أصلاً في index.html، هنا نربط الأحداث فقط */
-BUILD.quran=function(){return null;}; /* لا نستبدل الـ HTML الموجود */
-INIT.quran=function(){
+BUILD.quran=function(){return '';}; /* لا نستبدل الـ HTML الموجود */
+ INIT.quran=function(){
  if($("#backToSurahs")&&!$("#backToSurahs").dataset._b){
   $("#backToSurahs").dataset._b="1";
   $("#backToSurahs").onclick=function(){$("#surahReader").hidden=true;$("#quranMainView").hidden=false;checkBookmark();};
