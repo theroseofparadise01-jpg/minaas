@@ -695,3 +695,89 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.error("SW:", err)));
 }
 setInterval(checkBadges, 30000);
+/* ═══ مِئناس — استرجاع الأقسام المحذوفة (مواقيت/قبلة/صيام/مهام) ═══ */
+(function () {
+  "use strict";
+  var main = document.querySelector('.main');
+  if (!main) return;
+  var anchor = document.getElementById('favorites');
+
+  function ensure(id, html) {
+    if (document.getElementById(id)) return;
+    var s = document.createElement('section');
+    s.className = 'view'; s.id = id; s.innerHTML = html;
+    if (anchor) main.insertBefore(s, anchor); else main.appendChild(s);
+  }
+
+  /* ── المواقيت ── */
+  ensure('prayer', `
+    <div class="page-intro"><span class="eyebrow">حان وقت الصلاة</span><h1>المواقيت والأذان</h1><p>بتوقيت ليبيا — وبأصوات مؤذنين تختارها.</p></div>
+    <div class="prayer-grid">
+      <div class="next-prayer-card"><small>الصلاة القادمة</small><h2 id="nextPrayerName">...</h2><div class="countdown" id="nextPrayerCount">--:--:--</div><div class="city-line">📍 <span id="cityName">جاري التحديد...</span></div></div>
+      <div class="prayer-times-list" id="prayerTimesList"><div class="empty-state">جاري جلب المواقيت...</div></div>
+    </div>
+    <div class="adhan-panel"><div class="adhan-title">🎙️ صوت الأذان</div>
+      <select id="adhanSelect" class="adhan-select">
+        <option value="https://www.islamcan.com/audio/adhan/azan2.mp3">الشيخ علي ملا — المسجد الحرام</option>
+        <option value="https://www.islamcan.com/audio/adhan/azan1.mp3">الشيخ عبد الباسط — المسجد النبوي</option>
+        <option value="https://www.islamcan.com/audio/adhan/azan3.mp3">الشيخ رفعت — أذان مصري</option>
+        <option value="https://www.islamcan.com/audio/adhan/azan4.mp3">الشيخ الطبلاوي</option>
+      </select>
+      <div class="adhan-controls"><button class="soft-btn" id="adhanPlay">▶ تشغيل الآن</button><button class="soft-btn" id="adhanStop">⏹ إيقاف</button></div>
+      <audio id="adhanAudio" preload="none"></audio>
+    </div>`);
+
+  /* ── القبلة ── */
+  ensure('qibla', `
+    <div class="page-intro"><span class="eyebrow">اتجاهك إلى البيت الحرام</span><h1>القبلة الصوتية</h1><p>طريقة جديدة: لا تنظر للشاشة… <b>أصغِ للصوت</b>. كلما اقتربت من القبلة صار الصوت أوضح وأنقى.</p></div>
+    <div class="qibla-stage">
+      <div class="qibla-dial" id="qiblaDial"><div class="qibla-ring"></div><div class="qibla-ring inner"></div><div class="qibla-needle" id="qiblaNeedle"><span>🕋</span></div><div class="qibla-center" id="qiblaCenter">؟</div></div>
+      <div class="qibla-degree" id="qiblaDegree">—</div>
+      <div class="qibla-status" id="qiblaStatus">اضغط «ابدأ» وحدّد موقعك</div>
+      <div class="qibla-actions"><button class="primary-btn" id="qiblaStart">ابدأ تحديد القبلة</button><button class="soft-btn" id="qiblaSound">🔊 الصوت: مفعّل</button></div>
+      <p class="qibla-note">💡 على الآيفون: حرّك هاتفك على شكل ∞ لمعايرة البوصلة.</p>
+    </div>`);
+
+  /* ── الصيام ── */
+  ensure('fasting', `
+    <div class="page-intro"><span class="eyebrow">الاثنين والخميس والأيام البيض</span><h1>سجّل صيامك</h1><p>القليل الدائم خير من الكثير المنقطع.</p></div>
+    <div class="fast-stats">
+      <div class="fast-stat"><b id="fastStreak">٠</b><small>أيام متتالية</small></div>
+      <div class="fast-stat"><b id="fastMonth">٠</b><small>هذا الشهر</small></div>
+      <div class="fast-stat"><b id="fastTotal">٠</b><small>الإجمالي</small></div>
+    </div>
+    <div class="hijri-card"><div class="hijri-date" id="hijriDate">...</div><div class="hijri-tip" id="hijriTip"></div><button class="primary-btn" id="fastToggle">سجّلت صيام اليوم ✓</button></div>
+    <div class="fast-month-grid" id="fastMonthGrid"></div>`);
+
+  /* ── المهام ── */
+  ensure('tasks', `
+    <div class="page-intro"><span class="eyebrow">وردك اليومي</span><h1>مهام اليوم</h1><p>نظّم عبادتك، وتابع تقدّمك.</p></div>
+    <div class="task-ring-wrap">
+      <svg class="task-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"></circle><circle cx="60" cy="60" r="52" class="ring-fg" id="taskRing"></circle></svg>
+      <div class="task-ring-label"><b id="taskPct">٠٪</b><small id="taskCount">٠ من ٠</small></div>
+    </div>
+    <div class="task-add"><input type="text" id="taskInput" placeholder="أضف مهمة… (مثال: أذكار المساء)"><button class="soft-btn" id="taskAddBtn">إضافة</button></div>
+    <div class="task-list" id="taskList"></div>`);
+
+  /* ── أزرار التنقل ── */
+  var side = document.querySelector('.side-nav');
+  var mob = document.querySelector('.mobile-nav');
+  [['prayer', '🕌', 'المواقيت'], ['qibla', '🕋', 'القبلة'], ['fasting', '🌙', 'الصيام'], ['tasks', '✓', 'مهامي']].forEach(function (n) {
+    if (side && !document.querySelector('.side-nav [data-view="' + n[0] + '"]')) {
+      var b = document.createElement('button'); b.className = 'nav-item'; b.dataset.view = n[0];
+      b.innerHTML = '<span>' + n[1] + '</span> ' + n[2]; side.appendChild(b);
+    }
+    if (mob && !document.querySelector('.mobile-nav [data-view="' + n[0] + '"]')) {
+      var m = document.createElement('button'); m.dataset.view = n[0];
+      m.innerHTML = '<span>' + n[1] + '</span>' + n[2]; mob.appendChild(m);
+    }
+  });
+
+  /* ── تشغيل الوظائف بعد البناء ── */
+  setTimeout(function () {
+    if (typeof initPrayer === 'function') initPrayer();
+    if (typeof initQibla === 'function') initQibla();
+    if (typeof initFasting === 'function') initFasting();
+    if (typeof initTasks === 'function') initTasks();
+  }, 300);
+})();
