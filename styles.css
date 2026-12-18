@@ -942,3 +942,14 @@ body.dark #shTitle{color:#f1dce8}
 body.dark .ptcount{color:#f1dce8}
 .ptnote{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
 [hidden]{display:none!important}
+/* ═══ سنن الجمعة + الأدعية ═══ */
+.friday-card{background:linear-gradient(135deg,#fce7f3,#f0cbd9);border:1px solid #d5aabd}
+body.dark .friday-card{background:linear-gradient(135deg,#831843,#594455)}
+.friday-duaa-text{font-family:'Amiri',serif;font-size:24px;line-height:2.2;color:#3d5575;text-align:center;margin:16px 0}
+body.dark .friday-duaa-text{color:#f1dce8}
+.daily-duaa-card{background:linear-gradient(135deg,#dbeafe,#e0e7ff)}
+body.dark .daily-duaa-card{background:linear-gradient(135deg,#1e3a5f,#312e81)}
+.daily-duaa-text{font-family:'Amiri',serif;font-size:22px;line-height:2.2;color:#3d5575;text-align:center;margin:16px 0}
+body.dark .daily-duaa-text{color:#f1dce8}
+.jumua-list{display:grid;gap:14px}
+@media(max-width:760px){.friday-duaa-text,.daily-duaa-text{font-size:20px}}
