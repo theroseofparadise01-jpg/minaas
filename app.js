@@ -271,4 +271,96 @@ if('serviceWorker' in navigator){
     });
   });
 }
+ /* ═══ آية اليوم + استمع للقرآن + زاد اليوم ═══ */
+function addHomePageFeatures(){
+  var home=$("#home");
+  if(!home) return;
+
+  /* ── 1) آية اليوم ── */
+  if(!document.getElementById("dailyAyahCard")){
+    var ayahCard=document.createElement("div");
+    ayahCard.id="dailyAyahCard";
+    ayahCard.className="zad-card ayah-card";
+    ayahCard.innerHTML='<h2>🎧 آية اليوم</h2><div class="ayah-text" id="dailyAyahText">جاري التحميل...</div><div class="ayah-source" id="dailyAyahSource"></div><div class="ayah-actions"><button class="primary-btn" id="playAyahBtn">▶ استماع</button><button class="soft-btn" id="nextAyahBtn">🔄 آية أخرى</button></div><audio id="ayahAudio" controls hidden></audio>';
+    home.appendChild(ayahCard);
+    loadDailyAyah();
+    $("#nextAyahBtn").onclick=loadDailyAyah;
+    $("#playAyahBtn").onclick=playDailyAyah;
+  }
+
+  /* ── 2) استمع للقرآن الكريم ── */
+  if(!document.getElementById("listenQuranCard")){
+    var listenCard=document.createElement("div");
+    listenCard.id="listenQuranCard";
+    listenCard.className="zad-card listen-card";
+    listenCard.innerHTML='<h2>🎙 استمع للقرآن الكريم</h2><p class="listen-sub">كل السور الـ ١١٤ بأصوات قرّاء متعددين</p><select id="listenSurah" class="adhan-select"></select><select id="listenReciter" class="adhan-select"></select><button class="primary-btn" id="playSurahBtn">▶ تشغيل السورة كاملة</button><audio id="surahAudio" controls style="width:100%;margin-top:10px"></audio>';
+    home.appendChild(listenCard);
+    populateListenSelects();
+    $("#playSurahBtn").onclick=playFullSurah;
+  }
+
+  /* ── 3) زاد اليوم ── */
+  if(!document.getElementById("zadCard")){
+    var zadCard=document.createElement("div");
+    zadCard.id="zadCard";
+    zadCard.className="zad-card";
+    var today=new Date();
+    var dayNum=Math.floor((today-new Date(today.getFullYear(),0,0))/86400000);
+    var zad=ZAD[dayNum%ZAD.length];
+    zadCard.innerHTML='<h2>🌿 زاد اليوم | '+zad.t+'</h2><p class="zad-intro">'+zad.a+'</p>'+
+      '<div class="zad-item"><strong>الدليل</strong><span>'+zad.e+'</span></div>'+
+      '<div class="zad-item"><strong>وقفة مع نفسك</strong><span>'+zad.w+'</span></div>'+
+      '<div class="zad-item"><strong>كيف تصلح ذلك؟</strong><span>'+zad.f+'</span></div>'+
+      '<div class="zad-item"><strong>تذكّر أنك راحل..</strong><span>'+zad.r+'</span></div>';
+    var quoteAnchor=home.querySelector(".daily-quote");
+    if(quoteAnchor)quoteAnchor.insertAdjacentElement("afterend",zadCard);
+    else home.appendChild(zadCard);
+  }
+}
+
+/* ── دوال آية اليوم ── */
+var currentAyahData=null;
+function loadDailyAyah(){
+  var today=new Date();
+  var dayNum=Math.floor((today-new Date(today.getFullYear(),0,0))/86400000);
+  // رقم آية ثابت لكل يوم (من أصل 6236 آية)
+  var ayahNumber=(dayNum*47)%6236+1;
+  fetch(QAPI+"/ayah/"+ayahNumber+"/quran-uthmani").then(function(r){return r.json();})
+  .then(function(j){
+    currentAyahData=j.data;
+    $("#dailyAyahText").innerHTML='"'+j.data.text+'"';
+    $("#dailyAyahSource").textContent='سورة '+j.data.surah.name+' | الآية '+j.data.numberInSurah;
+  }).catch(function(){$("#dailyAyahText").textContent='تعذّر التحميل';});
+}
+function playDailyAyah(){
+  if(!currentAyahData) return;
+  var reciterId=$("#listenReciter") ? $("#listenReciter").value : "ar.alafasy";
+  var audioUrl="https://cdn.islamic.network/quran/audio/128/"+reciterId+"/"+currentAyahData.number+".mp3";
+  var audio=$("#ayahAudio");
+  audio.src=audioUrl;
+  audio.hidden=false;
+  audio.play();
+}
+
+/* ── دوال استمع للقرآن ── */
+function populateListenSelects(){
+  var surahSel=$("#listenSurah");
+  var recSel=$("#listenReciter");
+  // املأ السور من المتغير SURAHS
+  surahSel.innerHTML=SURAHS.map(function(s,i){return '<option value="'+(i+1)+'">'+AR(i+1)+'. '+s+'</option>';}).join("");
+  // املأ القراء من RECITERS
+  recSel.innerHTML=Object.keys(RECITERS).map(function(k){return '<option value="'+RECITERS[k][1]+'">'+RECITERS[k][0]+'</option>';}).join("");
+}
+function playFullSurah(){
+  var surahNum=$("#listenSurah").value;
+  var reciterId=$("#listenReciter").value;
+  var audio=$("#surahAudio");
+  // رابط السورة كاملة من cdn.islamic.network
+  audio.src="https://cdn.islamic.network/quran/audio-surah/128/"+reciterId+"/"+surahNum+".mp3";
+  audio.hidden=false;
+  audio.play();
+}
+
+/* ── تشغيل الميزات ── */
+addHomePageFeatures();
 })();
