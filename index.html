@@ -289,6 +289,19 @@
     <button data-view="favorites"><span>♡</span>محفوظاتي</button>
   </nav>
   <div class="toast" id="toast" role="status"></div>
-<script src=<script src="minaas2.js?v=17"></script>></script>
+<script>
+/* إلغاء أي Service Worker قديم + تصفية الكاش */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){ r.unregister(); });
+  });
+  if(window.caches){
+    caches.keys().then(function(k){ k.forEach(function(n){ caches.delete(n); }); });
+  }
+}
+</script>
+<script src="minaas2.js?v=18"></script>
+</body>
+</html>
 </body>
 </html>
