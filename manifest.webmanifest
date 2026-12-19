@@ -12,12 +12,7 @@
   "background_color": "#f0f9ff",
   "categories": ["lifestyle", "education", "books"],
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
+
     {
       "src": "icon-192.png",
       "sizes": "192x192",
