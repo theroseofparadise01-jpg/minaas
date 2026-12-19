@@ -1,5 +1,5 @@
 /* ═══ مِئناس — Service Worker ═══ */
-const VERSION = 'minaas-v35';
+const VERSION = 'minaas-v37';
 const STATIC_CACHE = VERSION + '-static';
 
 const STATIC_ASSETS = [
