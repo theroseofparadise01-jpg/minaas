@@ -975,3 +975,19 @@ body.dark .daily-duaa-text{color:#f1dce8}
 .noor-divider { height: 1px; background: var(--line); margin: 20px 0; }
 body.dark .noor-section h3 { color: #f1dce8; }
 body.dark .noor-lesson { background: #263a32; }
+.noor-message {
+  background: linear-gradient(135deg, #f1dce8 0%, #e8f4f8 100%);
+  padding: 30px 20px;
+  border-radius: 16px;
+  border: 2px solid #d5b995;
+  margin-top: 15px;
+}
+
+body.dark .noor-message {
+  background: linear-gradient(135deg, #263a32 0%, #1e2d3d 100%);
+  border-color: #a56f88;
+}
+
+body.dark .noor-message p {
+  color: #f1dce8 !important;
+}
