@@ -1702,6 +1702,7 @@ function buildNoorCard() {
   return card;
 }
 /* ═══ بطاقات الرئيسية ═══ */
+/* ═══ بطاقات الرئيسية ═══ */
 function buildHome(){
   var home=$("#home");if(!home)return;
   var anchor=home.querySelector(".daily-quote");
@@ -1711,18 +1712,22 @@ function buildHome(){
     var pm=anchor.querySelector("p");if(pm)pm.textContent=q.m;
     var ps=anchor.querySelector("small");if(ps)ps.textContent=q.s;
   }
-  if(!$("#zadCard")){
-  var noorCard = buildNoorCard();
-anchor.insertAdjacentElement("afterend", noorCard);
-    if(anchor)anchor.insertAdjacentElement("afterend",zad);
-    else home.appendChild(zad);
+  if(!$("#noorCard")){
+    var noorCard = buildNoorCard();
+    if(anchor)anchor.insertAdjacentElement("afterend", noorCard);
+    else home.appendChild(noorCard);
   }
-if(!$("#zadCard")){
-  var noorCard = buildNoorCard();
-  if(anchor)anchor.insertAdjacentElement("afterend", noorCard);
-  else home.appendChild(noorCard);
-}
- if(!$("#minaasSuggest")){
+  if(!$("#minaasAyah")){
+    var ay=document.createElement("div");ay.className="zad-card";ay.id="minaasAyah";
+    ay.innerHTML='<h2>🔊 آية اليوم</h2><p class="ma-ayah" id="maText">جاري التحميل...</p><div class="zad-nav"><button class="primary-btn" id="maPlay">▶ استماع</button><button class="soft-btn" id="maNext">🔁 آية أخرى</button></div>';
+    var nc=$("#noorCard");if(nc)nc.insertAdjacentElement("afterend",ay);else home.appendChild(ay);
+    var au=new Audio(),cn=0;
+    var loadAyah=function(){var n=1+Math.floor(Math.random()*6236);fetch(QAPI+"/ayah/"+n+"/editions/quran-uthmani,ar.muyassar?t="+Date.now()).then(function(r){return r.json();}).then(function(j){if(!j.data)return;cn=n;var a=j.data[0];$("#maText").innerHTML=a.text+' <span class="ma-ref">[سورة '+a.surah.name+' · '+AR(a.numberInSurah)+']</span>';$("#maPlay").textContent="▶ استماع";}).catch(function(){$("#maText").textContent="تعذّر التحميل.";});};
+    loadAyah();
+    var mn=$("#maNext");if(mn)mn.onclick=loadAyah;
+    var mp=$("#maPlay");if(mp)mp.onclick=function(){if(!cn)return;if(au.paused){au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+cn+".mp3";au.play().catch(function(){toast("تعذّر التشغيل");});this.textContent="⏸ إيقاف";}else{au.pause();this.textContent="▶ استماع";}};
+  }
+  if(!$("#minaasSuggest")){
     var h=new Date().getHours(),sug=(h>=4&&h<11)?{k:"morning",ar:"أذكار الصباح",ic:"☀️"}:(h<18?{k:"evening",ar:"أذكار المساء",ic:"🌤️"}:(h<21?{k:"evening",ar:"أذكار المساء",ic:"🌙"}:{k:"sleep",ar:"أذكار النوم",ic:"😴"}));
     var sc=document.createElement("div");sc.className="suggest-card";sc.id="minaasSuggest";
     sc.innerHTML='<span class="sg-ic">'+sug.ic+'</span><div><b>وِردك الآن: '+sug.ar+'</b><small>اقتراح بحسب وقت جهازك</small></div><button class="primary-btn" id="sgGo">ابدأ ←</button>';
