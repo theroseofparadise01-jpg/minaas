@@ -1655,27 +1655,52 @@ var NOOR_DATA = [
 ];
 
 function buildNoorCard() {
+  var messages = [
+    "قلبك يحتاج إلى ذكر الله كما يحتاج الجسد إلى الهواء.",
+    "لا تحزن، فالله معك، والله يكفيك.",
+    "كل ذنب اغتفره الله، فلا تيأس من رحمته.",
+    "الصبر مفتاح الفرج، والذكر مفتاح القلب.",
+    "إذا ضاقت بك الدنيا، فابكِ إلى الله.",
+    "الله يحب أن يُسأل، فاسأله كل شيء.",
+    "القلب الذي يذكر الله، قلبٌ حيّ.",
+    "لا تقنط من رحمة الله، فإن الله غفور رحيم.",
+    "الدنيا فانية، والآخرة باقية، فاختر الباقية.",
+    "كل نفس ذائقة الموت، فاستعد للقاء الله.",
+    "العلم نور، والجهل ظلام، فاطلب العلم.",
+    "الصلاة عماد الدين، فمن أقامها فقد أقام الدين.",
+    "القرآن شفاء للصدور، فاقرأه وتدبّره.",
+    "الصدقة تطفئ غضب الرب، فتصدّق.",
+    "البركة في البكور، فابكر في عملك.",
+    "من توكل على الله، كفاه.",
+    "الراحة في الطاعة، والتعب في المعصية.",
+    "الله يحب التوابين، فتب إليه.",
+    "الجنة تحت أقدام الأمهات، فبرّ أمك.",
+    "الأخوة في الله، من أعظم النعم.",
+    "الصديق من صدقك في الشدة.",
+    "الوقت كالسيف، إن لم تقطعه قطعك.",
+    "العمل الصالح لا يضيع عند الله.",
+    "الدعاء سلاح المؤمن، فادعُ الله.",
+    "التوكل على الله، من أعظم العبادات.",
+    "الشكر يزيد النعم، فاشكر الله.",
+    "الصبر على البلاء، يرفع الدرجات.",
+    "الذكر يطمئن القلوب، فاذكر الله.",
+    "القرآن نور، فاستضئ به.",
+    "السنة هدي، فاتبعها."
+  ];
+  
   var dayNum = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-  var data = NOOR_DATA[dayNum % NOOR_DATA.length];
+  var msg = messages[dayNum % messages.length];
   
   var card = document.createElement("div");
   card.className = "zad-card";
   card.id = "noorCard";
-  card.innerHTML = '<h2>🌟 نور اليوم</h2>' +
-    '<div class="noor-section">' +
-      '<h3>📖 قصة ' + data.story.prophet + '</h3>' +
-      '<p>' + data.story.text + '</p>' +
-      '<div class="noor-lesson"><strong>💡 العبرة:</strong> ' + data.story.lesson + '</div>' +
-    '</div>' +
-    '<div class="noor-divider"></div>' +
-    '<div class="noor-section">' +
-      '<h3>✨ اسم الله: ' + data.name.arabic + '</h3>' +
-      '<p><strong>المعنى:</strong> ' + data.name.meaning + '</p>' +
-      '<p><strong>ادعُ به:</strong> "' + data.name.dua + '"</p>' +
+  card.innerHTML = '<h2>💌 رسالة إلى قلبك</h2>' +
+    '<div class="noor-message">' +
+      '<p style="font-size:18px;line-height:2;text-align:center;color:#3d5575;font-family:\'Amiri\',serif;">' + msg + '</p>' +
     '</div>';
   
   return card;
-} 
+}
 /* ═══ بطاقات الرئيسية ═══ */
 function buildHome(){
   var home=$("#home");if(!home)return;
@@ -1700,7 +1725,7 @@ anchor.insertAdjacentElement("afterend", noorCard);
     var loadAyah=function(){var n=1+Math.floor(Math.random()*6236);fetch(QAPI+"/ayah/"+n+"/editions/quran-uthmani,ar.muyassar?t="+Date.now()).then(function(r){return r.json();}).then(function(j){if(!j.data)return;cn=n;var a=j.data[0];$("#maText").innerHTML=a.text+' <span class="ma-ref">[سورة '+a.surah.name+' · '+AR(a.numberInSurah)+']</span>';$("#maPlay").textContent="▶ استماع";}).catch(function(){$("#maText").textContent="تعذّر التحميل.";});};
     loadAyah();
     var mn=$("#maNext");if(mn)mn.onclick=loadAyah;
-    var mp=$("#maPlay");if(mp)mp.onclick=function(){if(!cn)return;if(au.paused){au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+cn+".mp3";au.play().catch(function(){toast("تعذّر التشغيل");});this.textContent="⏸ إيقاف";}else{au.pause();this.textContent="▶ استماع";}};
+$("#maPlay").onclick=function(){if(!cn)return;if(au.paused){au.src="https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+cn+".mp3";au.play().catch(function(){toast("تعذّر التشغيل");});this.textContent="⏸ إيقاف";}else{au.pause();this.textContent="▶ استماع";}};
   }
   if(!$("#minaasSuggest")){
     var h=new Date().getHours(),sug=(h>=4&&h<11)?{k:"morning",ar:"أذكار الصباح",ic:"☀️"}:(h<18?{k:"evening",ar:"أذكار المساء",ic:"🌤️"}:(h<21?{k:"evening",ar:"أذكار المساء",ic:"🌙"}:{k:"sleep",ar:"أذكار النوم",ic:"😴"}));
