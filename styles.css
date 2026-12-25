@@ -624,3 +624,150 @@ body.dark .daily-quote{background:#29364b}
 .prayer-note h3{font-size:calc(23px * var(--scale))}
 .copyright{font-size:calc(10px * var(--scale))}
 .toast{padding:calc(11px * var(--scale)) 18px;font-size:calc(12px * var(--scale))}
+/* ═══ إلغاء التصغير في الموبايل + إظهار كل الميزات ═══ */
+@media(max-width:760px){
+  /* نلغي التصغير */
+  .hero h1{font-size:clamp(42px,5vw,66px)!important}
+  .feature-card{min-height:178px!important;padding:22px!important}
+  .feature-title{font-size:17px!important}
+  .feature-desc{font-size:11px!important}
+  .brand strong{font-size:29px!important}
+  .nav-item{font-size:15px!important;padding:13px 15px!important}
+  .nav-item span{font-size:21px!important}
+  .verse-mini{font-size:19px!important}
+  .hero p{font-size:14px!important}
+  .eyebrow{font-size:11px!important}
+  .topbar-note{font-size:13px!important}
+  .icon-btn{padding:9px 13px!important}
+  .icon-btn span{font-size:12px!important}
+  .section-heading h2,.page-intro h1{font-size:34px!important}
+  .page-intro p{font-size:14px!important}
+  .date-pill{font-size:11px!important;padding:8px 14px!important}
+  .tab{padding:10px 18px!important;font-size:13px!important}
+  .adhkar-tab{padding:10px 16px!important;font-size:13px!important}
+  .sunan-tab{padding:10px 16px!important;font-size:13px!important}
+  .dhikr-card{padding:22px 24px!important}
+  .dhikr-text{font-size:25px!important}
+  .dhikr-meta{font-size:11px!important}
+  .small-action,.adhkar-btn,.duaa-copy{padding:7px 11px!important;font-size:11px!important}
+  .adhkar-text,.duaa-text{font-size:22px!important}
+  .adhkar-num,.sunan-num,.duaa-num{width:28px!important;height:28px!important;font-size:12px!important}
+  .adhkar-count{font-size:11px!important}
+  .count-display{font-size:14px!important}
+  .tasbih-panel{padding:35px!important}
+  .tasbih-phrase{font-size:30px!important}
+  .counter{font-size:62px!important}
+  .bead-button{width:150px!important;height:150px!important}
+  .bead-button span{font-size:22px!important}
+  .soft-btn{padding:10px 15px!important;font-size:12px!important}
+  .quran-symbol{font-size:60px!important}
+  .quran-welcome h2{font-size:31px!important}
+  .quran-welcome p{font-size:13px!important}
+  .coming-soon{padding:9px 17px!important;font-size:11px!important}
+  #qSearch{padding:14px 18px!important;font-size:14px!important}
+  .surah-chip{padding:13px 14px!important}
+  .sc-num{width:26px!important;height:26px!important;font-size:11px!important}
+  .sc-name{font-size:19px!important}
+  .sc-sub{font-size:10px!important}
+  #qText{font-size:25px!important}
+  .basmala{font-size:26px!important}
+  .ayah .an{font-size:14px!important}
+  #qTitle{font-size:26px!important}
+  .sheet{padding:22px!important}
+  .sheet-ayah{font-size:22px!important}
+  #shTitle{font-size:20px!important}
+  .chip{padding:10px 14px!important;font-size:12px!important}
+  .dot{width:34px!important;height:34px!important}
+  .tafsir-box{padding:16px!important}
+  .tafsir-box small{font-size:11px!important}
+  #shTafsir{font-size:15px!important}
+  .audio-select{padding:12px 14px!important;font-size:14px!important}
+  .next-prayer-card{padding:28px!important}
+  .next-prayer-card h2{font-size:38px!important}
+  .countdown{font-size:34px!important}
+  .prayer-time{padding:11px 16px!important;font-size:15px!important}
+  .ptrow{padding:13px 18px!important;font-size:17px!important}
+  .ptrow b{font-size:20px!important}
+  .ptcount{font-size:17px!important}
+  .ptnote{font-size:11px!important}
+  .adhan-panel{padding:20px!important}
+  .adhan-title{font-size:20px!important}
+  .adhan-select{padding:12px 14px!important;font-size:14px!important}
+  .qibla-center{width:92px!important;height:92px!important;font-size:34px!important}
+  .qibla-needle{font-size:34px!important}
+  .qibla-degree{font-size:28px!important}
+  .qibla-status{font-size:14px!important}
+  .qibla-note{font-size:11px!important;padding:14px!important}
+  .fast-stat{padding:18px!important}
+  .fast-stat b{font-size:32px!important}
+  .fast-stat small{font-size:11px!important}
+  .hijri-card{padding:26px!important}
+  .hijri-date{font-size:30px!important}
+  .hijri-tip{font-size:13px!important}
+  .fast-day{font-size:12px!important}
+  .task-ring-wrap,.task-ring{width:170px!important}
+  .task-ring-label b{font-size:34px!important}
+  .task-ring-label small{font-size:11px!important}
+  .task-add input{padding:13px 16px!important}
+  .task-item{padding:14px 16px!important}
+  .task-check{width:26px!important;height:26px!important}
+  .task-text{font-size:14px!important}
+  .task-delete{font-size:14px!important}
+  .notif-card{padding:18px!important}
+  .notif-icon{width:50px!important;height:50px!important;font-size:32px!important}
+  .notif-info h3{font-size:18px!important}
+  .notif-info p{font-size:12px!important}
+  .zad-card{padding:24px!important}
+  .zad-card h2{font-size:26px!important}
+  .zad-p{font-size:15px!important}
+  .zad-box{padding:12px 16px!important}
+  .zad-box b{font-size:12px!important}
+  .zad-box p{font-size:15px!important}
+  .ma-ayah{font-size:24px!important}
+  .ma-ref{font-size:13px!important}
+  .suggest-card{padding:18px 22px!important}
+  .sg-ic{font-size:34px!important}
+  .suggest-card b{font-size:17px!important}
+  .suggest-card small{font-size:12px!important}
+  .sunan-card,.duaa-card,.source-card{padding:20px!important}
+  .sunan-head h3,.duaa-head h3{font-size:19px!important}
+  .sunan-text{font-size:15px!important}
+  .sunan-source,.duaa-source{font-size:12px!important}
+  .source-card h3{font-size:20px!important}
+  .source-card p{font-size:14px!important}
+  .badge-card{padding:22px!important}
+  .badge-card .badge-icon{font-size:46px!important}
+  .badge-card h3{font-size:19px!important}
+  .badge-card p{font-size:12px!important}
+  .badge-status{font-size:11px!important;padding:4px 12px!important}
+  .badge-content{padding:40px!important}
+  .badge-content .badge-icon{font-size:80px!important}
+  .badge-content h2{font-size:32px!important}
+  .badge-content h3{font-size:26px!important}
+  .badge-content p{font-size:15px!important}
+  .friday-duaa-text{font-size:24px!important}
+  .daily-duaa-text{font-size:22px!important}
+  .ayah-card{padding:24px!important}
+  .ayah-text{font-size:22px!important}
+  .ayah-source{font-size:13px!important}
+  .listen-card{padding:20px!important}
+  .listen-sub{font-size:14px!important}
+  .zad-intro{font-size:15px!important}
+  .zad-item{padding:12px 16px!important}
+  .zad-item strong{font-size:13px!important}
+  .zad-item span{font-size:15px!important}
+  .noor-section h3{font-size:20px!important}
+  .noor-section p{font-size:15px!important}
+  .noor-lesson{padding:12px 16px!important}
+  .noor-message{padding:30px 20px!important}
+  .footer-brand strong{font-size:25px!important}
+  .footer>p{font-size:11px!important}
+  .prayer-note{padding:25px 30px!important;font-size:13px!important}
+  .prayer-note h3{font-size:23px!important}
+  .copyright{font-size:10px!important}
+  .toast{padding:11px 18px!important;font-size:12px!important}
+  
+  /* نخلي الـ sidebar يظهر */
+  .sidebar{display:flex!important;position:fixed!important;inset:0 0 0 auto!important;width:260px!important;height:100vh!important;z-index:100!important}
+  .main{margin-right:260px!important}
+}
