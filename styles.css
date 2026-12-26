@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer}
 .theme-toggle{border:1px solid rgba(255,255,255,.18);border-radius:12px;background:transparent;color:#e2e9f4;padding:10px 14px;width:100%;text-align:right}
 
 /* ═══ الهيكل العام ═══ */
-.main{margin-right:260px;max-width:1600px;padding:0 6.2%}
+.main{margin-right:260px;width:calc(100% - 260px);max-width:100%;padding:0 4%}
 .topbar{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .topbar-note{color:var(--muted);font-size:13px}
 .top-actions{display:flex;gap:10px}
@@ -698,4 +698,74 @@ body.dark .daily-quote{background:#29364b}
   .ma-ayah{font-size:20px!important}
   .notif-card{padding:14px!important}
   .notif-icon{width:44px!important;height:44px!important;font-size:26px!important}
+}
+/* ═══ حل نهائي: موبايل + توب ═══ */
+@media(max-width:760px){
+  /* الـ sidebar يظهر على اليمين */
+  .sidebar{
+    position:fixed!important;
+    right:0!important;
+    top:0!important;
+    width:220px!important;
+    height:100vh!important;
+    z-index:50!important;
+    display:flex!important;
+    flex-direction:column!important;
+    padding:20px 14px!important;
+    overflow-y:auto!important;
+  }
+  .brand{display:flex!important;margin-bottom:20px!important}
+  .brand strong{font-size:22px!important}
+  .brand small{font-size:10px!important}
+  .brand-mark{width:38px!important;height:38px!important;font-size:22px!important}
+  .side-nav{display:flex!important;flex-direction:column!important;gap:6px!important;margin-top:10px!important;flex:1!important}
+  .sidebar-bottom{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:auto!important}
+  .verse-mini{font-size:14px!important;padding:10px!important}
+  .theme-toggle{font-size:13px!important;padding:8px 10px!important}
+  
+  /* المحتوى يتحرك لليسار */
+  .main{margin-right:220px!important;width:calc(100% - 220px)!important;padding:15px!important}
+  .topbar{height:60px!important}
+  .mobile-brand{display:none!important}
+  
+  /* نخفي الـ mobile-nav السفلي */
+  .mobile-nav{display:none!important}
+  
+  /* الأيقونات بنفس لون الباقي */
+  .nav-item{background:transparent!important;color:#d8e1ef!important;border:0!important}
+  .nav-item:hover,.nav-item.active{background:rgba(255,255,255,.15)!important;color:#fff!important}
+  .nav-item.active{box-shadow:inset -3px 0 #e7b9cc!important}
+  
+  /* البطاقات */
+  .feature-grid{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+  .feature-icon{width:36px!important;height:36px!important;font-size:19px!important}
+  .feature-card{min-height:160px!important;padding:20px!important}
+  .feature-title{font-size:16px!important}
+  .feature-desc{font-size:12px!important}
+  
+  /* الأقسام الجديدة */
+  .prayer-grid{grid-template-columns:1fr!important}
+  .next-prayer-card h2{font-size:32px!important}
+  .countdown{font-size:28px!important}
+  .qibla-dial{width:220px!important;height:220px!important}
+  .qibla-center{width:80px!important;height:80px!important;font-size:28px!important}
+  .fast-stat b{font-size:28px!important}
+  .hijri-date{font-size:26px!important}
+  .task-ring-wrap,.task-ring{width:150px!important}
+  .task-ring-label b{font-size:28px!important}
+  .sunan-text,.duaa-text{font-size:20px!important}
+  .friday-duaa-text,.daily-duaa-text{font-size:20px!important}
+  .ma-ayah{font-size:20px!important}
+  .notif-card{padding:14px!important}
+  .notif-icon{width:44px!important;height:44px!important;font-size:26px!important}
+  .dhikr-text,.adhkar-text,.duaa-text{font-size:22px!important}
+  .counter{font-size:56px!important}
+  .bead-button{width:140px!important;height:140px!important}
+  .tasbih-phrase{font-size:28px!important}
+  #qText{font-size:23px!important}
+  .zad-card h2,.page-intro h1{font-size:28px!important}
+  .badge-card .badge-icon{font-size:42px!important}
+  .badge-content .badge-icon{font-size:70px!important}
+  .badge-content h2{font-size:28px!important}
+  .badge-content h3{font-size:22px!important}
 }
