@@ -1,11 +1,11 @@
-/* ═══ مِئناس — Service Worker ═══ */
-const VERSION = 'minaas-v37';
+/* ═══ مِئناس — Service Worker مع الإشعارات ═══ */
+const VERSION = 'minaas-v38';
 const STATIC_CACHE = VERSION + '-static';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './minaas2.js?v=35',
+  './minaas2.js?v=38',
   './styles.css',
   './manifest.webmanifest',
   './icon-192.png',
@@ -52,4 +52,13 @@ self.addEventListener('fetch', function(e){
 
 self.addEventListener('message', function(e){
   if(e.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+/* ═══ عند الضغط على إشعار ═══ */
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:'window'}).then(function(cls){
+    if(cls.length>0){cls[0].focus();}
+    else{clients.openWindow('./');}
+  }));
 });
