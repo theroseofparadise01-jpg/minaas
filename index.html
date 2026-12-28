@@ -3,11 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060e1f">
-  <meta name="description" content="مِئناس — رفيق القرآن والذِّكر. مساحة هادئة للذكر والتأمل والطمأنينة.">
-  <title>مِئناس | رفيق القرآن والذِّكر</title>
+  <meta name="theme-color" content="#060e1f">
+  
+  <!-- ═══ SEO الأساسي ═══ -->
+  <title>مِئناس | رفيق القرآن والذِّكر — أذكار الصباح والمساء والمسبحة والقرآن</title>
+  <meta name="description" content="مِئناس تطبيق ويب إسلامي مجاني: أذكار الصباح والمساء، القرآن الكريم مع التفسير، المسبحة الإلكترونية، مواقيت الصلاة، القبلة، والصيام. مساحة هادئة للذكر والتأمل والطمأنينة.">
+  <meta name="keywords" content="مئناس, مِئناس, أذكار, أذكار الصباح, أذكار المساء, القرآن الكريم, مسبحة, تسبيح, مواقيت الصلاة, القبلة, أدعية, ذكر, طمأنينة, تطبيق إسلامي, أذكار اليوم, ورد يومي">
+  <meta name="author" content="مِئناس">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://theroseofparadise01-jpg.github.io/minaas/">
+
+  <!-- ═══ Open Graph (فيسبوك وتويتر وواتساب) ═══ -->
+  <meta property="og:title" content="مِئناس — رفيق القرآن والذِّكر">
+  <meta property="og:description" content="رفيقك الهادئ للقرآن والذكر، خطوة صغيرة كل يوم تقرّبك من الطمأنينة.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://theroseofparadise01-jpg.github.io/minaas/">
+  <meta property="og:image" content="https://theroseofparadise01-jpg.github.io/minaas/icon-512.png">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:site_name" content="مِئناس">
+
+  <!-- ═══ Twitter Card ═══ -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="مِئناس — رفيق القرآن والذِّكر">
+  <meta name="twitter:description" content="رفيقك الهادئ للقرآن والذكر.">
+  <meta name="twitter:image" content="https://theroseofparadise01-jpg.github.io/minaas/icon-512.png">
+
+  <!-- ═══ Apple / PWA ═══ -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="مِئناس">
+
+  <!-- ═══ الأيقونات ═══ -->
   <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+
+  <!-- ═══ Schema.org (مهم لـ Google) ═══ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "مِئناس",
+    "alternateName": "Miinas",
+    "description": "تطبيق ويب إسلامي مجاني للقرآن والذكر والطمأنينة",
+    "url": "https://theroseofparadise01-jpg.github.io/minaas/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "ar",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,7 +65,7 @@
     <aside class="sidebar">
       <a class="brand" href="#home" aria-label="مِئناس - الرئيسية">
         <span class="brand-mark">م</span>
-        <span><strong>مِئناس</strong><small>رفيق القرآن والذِّكر</small></span>
+        <span><strong>مِئناس</strong><small>رفيق القرآن والذِّكر</small></span>
       </a>
       <nav class="side-nav" aria-label="التنقل الرئيسي">
         <button class="nav-item active" data-view="home"><span>⌂</span> الرئيسية</button>
@@ -25,7 +75,7 @@
         <button class="nav-item" data-view="favorites"><span>♡</span> محفوظاتي</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="verse-mini">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾<small>الرعد · ٢٨</small></div>
+        <div class="verse-mini">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾<small>الرعد · ٢٨</small></div>
         <button class="theme-toggle" id="themeToggle">◐ <span>تغيير المظهر</span></button>
       </div>
     </aside>
@@ -36,10 +86,8 @@
         <div class="topbar-note">مساحة صغيرة… لطمأنينة أكبر</div>
         <div class="top-actions">
           <button class="icon-btn" id="sbBtn">☰</button>
-          <button class="icon-btn" id="sbBtn">☰</button>
           <button class="icon-btn" id="notifyBtn" title="تفعيل التنبيهات">🔔 <span>التنبيهات</span></button>
-
-          <button class="icon-btn" id="installBtn"title="تثبيت مِئناس">⇩ <span>ثبّت التطبيق</span></button>
+          <button class="icon-btn" id="installBtn" style="display:none;" title="تثبيت مِئناس">⇩ <span>ثبّت التطبيق</span></button>
           <button class="icon-btn" id="themeTop" title="تغيير المظهر">◐</button>
         </div>
       </header>
@@ -49,7 +97,7 @@
           <div class="hero-copy">
             <span class="eyebrow">أهلاً بك في مِئناس</span>
             <h1>اجعل لقلبك<br><em>وِرداً من النور.</em></h1>
-            <p>رفيقك الهادئ للقرآن والذِّكر، خطوة صغيرة كل يوم تقرّبك من الطمأنينة.</p>
+            <p>رفيقك الهادئ للقرآن والذِّكر، خطوة صغيرة كل يوم تقرّبك من الطمأنينة.</p>
             <button class="primary-btn" data-view="adhkar">ابدأ وِردك اليومي <span>←</span></button>
           </div>
           <div class="hero-art" aria-hidden="true">
@@ -270,7 +318,7 @@
 
       <footer class="footer">
         <div class="footer-brand"><span class="brand-mark">م</span><strong>مِئناس</strong></div>
-        <p>رفيق القرآن والذِّكر</p>
+        <p>رفيق القرآن والذِّكر</p>
         <div class="footer-line"></div>
         <div class="prayer-note">
           <h3>🌿 لا تنسوني من صالح دعائكم</h3>
@@ -302,8 +350,7 @@ if('serviceWorker' in navigator){
   }
 }
 </script>
-<script src="minaas2.js?v=37"></script>
-<div id="sbOverlay"></div>
+<script src="minaas2.js?v=38"></script>
 <div id="sbOverlay"></div>
 <script>
 (function(){
