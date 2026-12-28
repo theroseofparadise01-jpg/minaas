@@ -619,3 +619,278 @@ input:checked + .slider:before{transform:translateX(22px)}
   .qibla-dial{width:230px!important;height:230px!important}
   .badges-grid{grid-template-columns:repeat(2,1fr)!important}
 }
+/* ═══ حواف متدرجة - وردي وأزرق ═══ */
+
+/* 1. بطاقات الميزات - تدرج وردي/أزرق */
+.feature-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: visible;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.6) 0%, 
+    rgba(59, 130, 246, 0.6) 100%);
+  z-index: -1;
+  filter: blur(8px);
+  opacity: 0.7;
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.3) 0%, 
+    rgba(59, 130, 246, 0.3) 100%);
+  z-index: -1;
+}
+.feature-card:hover::before {
+  opacity: 1;
+  filter: blur(12px);
+}
+
+/* 2. رسالة لقلبك - تدرج وردي */
+.noor-message {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.noor-message::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.8), 
+    rgba(236, 72, 153, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 3. اقتباس اليوم - تدرج أزرق */
+.daily-quote {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.daily-quote::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.8), 
+    rgba(59, 130, 246, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 4. زر "ابدأ وردك" - توهج وردي */
+.primary-btn {
+  position: relative;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(236, 72, 153, 0.5),
+              0 0 40px rgba(236, 72, 153, 0.3);
+}
+.primary-btn:hover {
+  box-shadow: 0 0 30px rgba(236, 72, 153, 0.7),
+              0 0 60px rgba(236, 72, 153, 0.4);
+}
+
+/* 5. المسبحة - توهج أزرق دائري */
+.bead-button {
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid rgba(59, 130, 246, 0.6);
+  box-shadow: 0 0 25px rgba(59, 130, 246, 0.4),
+              inset 0 0 20px rgba(59, 130, 246, 0.1);
+}
+.bead-button:active {
+  box-shadow: 0 0 35px rgba(59, 130, 246, 0.6);
+}
+
+/* 6. عداد المسبحة - توهج أزرق للنص */
+.counter {
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.6),
+               0 0 20px rgba(59, 130, 246, 0.4);
+}
+
+/* 7. بطاقات الأذكار - تدرج خفيف */
+.dhikr-card, .adhkar-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.dhikr-card::before, .adhkar-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.4), 
+    rgba(59, 130, 246, 0.1));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.dhikr-card:hover::before, .adhkar-card:hover::before {
+  opacity: 1;
+}
+
+/* 8. بطاقة الصلاة القادمة - تدرج أزرق */
+.next-prayer-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.next-prayer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.7), 
+    rgba(59, 130, 246, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 9. بطاقة القبلة - تدرج وردي */
+.qibla-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 20px;
+}
+.qibla-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.6), 
+    rgba(236, 72, 153, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 10. حلقات القبلة عند القفل - توهج أزرق قوي */
+.qibla-dial.locked .qibla-ring {
+  border-color: rgba(59, 130, 246, 0.8);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5),
+              0 0 40px rgba(59, 130, 246, 0.3);
+}
+.qibla-dial.locked .qibla-center {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+}
+
+/* 11. الإنجازات المكتسبة - تدرج وردي */
+.badge-card.earned {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.badge-card.earned::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.8), 
+    rgba(236, 72, 153, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 12. بطاقة الصيام - تدرج أزرق */
+.hijri-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.hijri-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(59, 130, 246, 0.6), 
+    rgba(59, 130, 246, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 13. شريط التنقل الجانبي النشط - توهج وردي */
+.nav-item.active {
+  position: relative;
+}
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 10%;
+  height: 80%;
+  width: 3px;
+  background: linear-gradient(to bottom, 
+    rgba(236, 72, 153, 0.8), 
+    rgba(236, 72, 153, 0.2));
+  border-radius: 2px;
+  box-shadow: -3px 0 10px rgba(236, 72, 153, 0.5);
+}
+
+/* 14. التبويبات النشطة - توهج وردي */
+.tab.active, .adhkar-tab.active, .sunan-tab.active {
+  position: relative;
+  border-radius: 30px;
+  overflow: hidden;
+}
+.tab.active::before, .adhkar-tab.active::before, .sunan-tab.active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  padding: 2px;
+  background: linear-gradient(135deg, 
+    rgba(236, 72, 153, 0.8), 
+    rgba(236, 72, 153, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 15. تأثير نبض خفيف على التوهجات */
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+.feature-card::before, .noor-message::before, .daily-quote::before {
+  animation: glowPulse 3s ease-in-out infinite;
+}
