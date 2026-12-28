@@ -49,8 +49,17 @@ var SUNAN={
 
 var DUAA=[["دعاء آدم","رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ","الأعراف 23"],["دعاء موسى","رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي","طه 25"],["دعاء يونس","لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ","الأنبياء 87"],["دعاء الحفظ","حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","آل عمران 173"]];
 var ZAD=[{t:"محاسبة النفس",a:"اعترف بغلطك وبادر بإصلاحه.",e:"﴿وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا﴾",w:"ما تؤجّل إصلاحه؟",f:"راجع نفسك كل يوم.",r:"لا تؤجّل التوبة."},{t:"الغيبة",a:"ذكرك شخصًا بما يكره غيبة.",e:"﴿وَلَا يَغْتَب بَّعْضُكُم بَعْضًا﴾",w:"هل ترضى عنك؟",f:"اذكر الناس بالخير.",r:"لا تضيعي حسناتك."}];
-var quotes=[{m:"القليل الدائم خيرٌ من الكثير المنقطع.",s:"خذ من يومك لحظةً للذكر، ولو كانت قصيرة."},{m:"﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",s:"الرعد · ٢٨"}];
-var BADGES=[["📖","أول قراءة",function(){return !!localStorage.getItem("minaas-bm");}],["📿","33 تسبيحة",function(){return count>=33;}],["💯","100 تسبيحة",function(){return count>=100;}]];
+var quotes=[
+  {m:"القليل الدائم خيرٌ من الكثير المنقطع.",s:"خذ من يومك لحظةً للذكر، ولو كانت قصيرة."},
+  {m:"﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",s:"الرعد · ٢٨"},
+  {m:"من توكل على الله كفاه.",s:"اجعل قلبك متوكلاً على الله في كل أمر."},
+  {m:"الدعاء سلاح المؤمن.",s:"لا تنسَ أن تدعو الله في كل وقت."},
+  {m:"الصبر مفتاح الفرج.",s:"اصبر فإن بعد العسر يسراً."},
+  {m:"القرآن شفاء للصدور.",s:"اقرأ وتدبّر، فالقرآن نور لقلبك."},
+  {m:"الذكر يطمئن القلوب.",s:"واذكر ربك إذا نسيت."},
+  {m:"الله يحب التوابين.",s:"تب إلى الله فإنه يقبل التوبة."}
+];
+ var BADGES=[["📖","أول قراءة",function(){return !!localStorage.getItem("minaas-bm");}],["📿","33 تسبيحة",function(){return count>=33;}],["💯","100 تسبيحة",function(){return count>=100;}]];
 
 var surahs=[],prayerT=null,fastLog=new Set(JSON.parse(localStorage.getItem("minaas-fast")||"[]"));
 var qB=0;
@@ -266,10 +275,15 @@ function initQibla(){
       var nd=$("#qiblaNeedle");if(nd)nd.style.transform="rotate("+qB+"deg)";
       var ct=$("#qiblaCenter");if(ct)ct.textContent="🕋";
       var dl=$("#qiblaDial");if(dl)dl.classList.add("locked");
+     updateQiblaSound(0);
     },function(){toast("يجب السماح بالموقع");});
   };
-  var qsb=$("#qiblaSound");
-  if(qsb)qsb.onclick=function(){toast("🔊 الصوت: مفعّل");};
+var qsb=$("#qiblaSound");
+if(qsb)qsb.onclick=function(){
+  qiblaSoundOn=!qiblaSoundOn;
+  qsb.textContent=qiblaSoundOn?"🔊 الصوت: مفعّل":"🔇 الصوت: متوقف";
+  if(!qiblaSoundOn&&qiblaOsc){try{qiblaOsc.stop();}catch(e){}qiblaOsc=null;}
+};
 }
 
 /* ═══ الصيام ═══ */
@@ -417,8 +431,8 @@ function buildHome(){
   var anchor=home.querySelector(".daily-quote");
   if(anchor){
     var dayNum=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/86400000);
-    var q=quotes[dayNum%quotes.length];
-    var pm=anchor.querySelector("p");if(pm)pm.textContent=q.m;
+var q=quotes[Math.floor(dayNum/2)%quotes.length];
+   var pm=anchor.querySelector("p");if(pm)pm.textContent=q.m;
     var ps=anchor.querySelector("small");if(ps)ps.textContent=q.s;
   }
   if(!$("#noorCard")){
@@ -491,6 +505,60 @@ function addNavButtons(){
   });
 }
 
+ /* ═══ نظام الإشعارات ═══ */
+function requestNotifPermission(){
+  if('Notification' in window && Notification.permission==='default'){
+    Notification.requestPermission().then(function(p){
+      if(p==='granted'){toast("✅ تم تفعيل التنبيهات");scheduleNotifs();}
+      else{toast("تم رفض التنبيهات");}
+    });
+  }else if('Notification' in window && Notification.permission==='granted'){
+    toast("✅ التنبيهات مفعّلة");scheduleNotifs();
+  }else{
+    toast("⚠️ التنبيهات مرفوضة من إعدادات المتصفح");
+  }
+}
+
+function msUntil(h,m){
+  var now=new Date(),target=new Date();
+  target.setHours(h,m,0,0);
+  if(target<now)target.setDate(target.getDate()+1);
+  return target-now;
+}
+
+function scheduleNotifs(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  setTimeout(function(){new Notification("☀️ أذكار الصباح",{body:"ابدأ يومك بذكر الله",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(6,0));
+  setTimeout(function(){new Notification("🌙 أذكار المساء",{body:"حصّن نفسك بذكر الله",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(18,0));
+  setTimeout(function(){new Notification("📖 آية اليوم",{body:"تدبّر آية من كتاب الله",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(8,0));
+  setTimeout(function(){new Notification("💌 رسالة لقلبك",{body:"كلمة تلامس قلبك",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(12,0));
+  setTimeout(function(){new Notification("📿 وردك اليومي",{body:"لا تنسَ وِردك من الذكر",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(21,0));
+  var now=new Date(),day=now.getDate();
+  if(day>=13&&day<=15){
+    setTimeout(function(){new Notification("🌕 الأيام البيض",{body:"اليوم من الأيام البيض — صيامه كصيام الدهر",icon:"icon-192.png",badge:"icon-192.png"});},msUntil(7,0));
+  }
+}
+
+/* ═══ القبلة بالصوت ═══ */
+var qiblaAudioCtx=null,qiblaOsc=null,qiblaGain=null,qiblaSoundOn=true;
+function updateQiblaSound(currentBearing){
+  if(!qiblaSoundOn)return;
+  try{
+    if(!qiblaAudioCtx){qiblaAudioCtx=new (window.AudioContext||window.webkitAudioContext)();}
+    if(qiblaOsc){try{qiblaOsc.stop();}catch(e){}}
+    qiblaOsc=qiblaAudioCtx.createOscillator();
+    qiblaGain=qiblaAudioCtx.createGain();
+    qiblaOsc.connect(qiblaGain);
+    qiblaGain.connect(qiblaAudioCtx.destination);
+    var diff=Math.abs(currentBearing-qB);
+    if(diff>180)diff=360-diff;
+    var freq=200+(1-diff/180)*800;
+    var vol=(1-diff/180)*0.3;
+    qiblaOsc.frequency.value=freq;
+    qiblaGain.gain.value=vol;
+    qiblaOsc.start();
+  }catch(e){}
+}
 /* ═══ التهيئة ═══ */
 function init(){
   addNewSections();addNavButtons();
@@ -501,6 +569,8 @@ function init(){
   var td=$("#todayDate");if(td)td.textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   setInterval(checkBadges,30000);
   console.log("✅ مِئناس شغال");
+   var nb=$("#notifyBtn");
+  if(nb)nb.onclick=requestNotifPermission;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 
