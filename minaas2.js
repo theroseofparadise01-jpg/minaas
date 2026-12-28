@@ -573,6 +573,36 @@ function init(){
   if(nb)nb.onclick=requestNotifPermission;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+
+/* ═══ تثبيت التطبيق (PWA Install Prompt) ═══ */
+var deferredPrompt;
+var installBtn=document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  if(installBtn){
+    installBtn.style.display='flex';
+    installBtn.onclick=function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(choiceResult){
+          if(choiceResult.outcome==='accepted'){toast('✅ تم إضافة مِئناس للشاشة الرئيسية!');}
+          else{toast('تم إلغاء التثبيت');}
+          deferredPrompt=null;
+          installBtn.style.display='none';
+        });
+      }
+    };
+  }
+});
+
+window.addEventListener('appinstalled',function(){
+  if(installBtn)installBtn.style.display='none';
+  toast('🎉 تم تثبيت مِئناس بنجاح!');
+  deferredPrompt=null;
+});
 
 /* ═══ إلغاء Service Worker القديم ═══ */
 if('serviceWorker' in navigator){
