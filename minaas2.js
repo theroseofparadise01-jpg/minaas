@@ -194,6 +194,42 @@ window.showAyahModal=function(el){
   var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
   var sName=surahs.find(function(x){return x.number==surahNum}).name;
   $("#modalAyahTitle").textContent="الآية "+AR(ayahNum);
+  $("#modalTafsirText").textContent=tafsir||"التفسير غير متوفر";
+  $("#ayahModal").hidden=false;
+  $("#modalBookmarkBtn").onclick=function(){
+    localStorage.setItem("minaas-bookmark",JSON.stringify({surah:sName.replace("سُورَةُ ",""),ayah:ayahNum,surahNum:surahNum}));
+    toast("🔖 تم حفظ علامة الوقوف");
+    $("#ayahModal").hidden=true;
+    checkBookmark();
+  };
+  // أزرار الهايلايت
+  var colorsDiv=$("#enhancedColorsDiv");
+  if(!colorsDiv){
+    colorsDiv=document.createElement('div');
+    colorsDiv.id='enhancedColorsDiv';
+    colorsDiv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);';
+    var parent=$("#modalBookmarkBtn");
+    parent.parentNode.appendChild(colorsDiv);
+    var colors=[
+      {name:'🟡 أصفر',color:'#fef08a'},
+      {name:'🟢 أخضر',color:'#d1fae5'},
+      {name:'🩷 وردي',color:'#fce7f3'},
+      {name:'⚪ إزالة',color:''}
+    ];
+    colors.forEach(function(c){
+      var btn=document.createElement('button');
+      btn.className='soft-btn';
+      btn.textContent=c.name;
+      btn.style.cssText='padding:8px 12px;font-size:13px;flex:1;min-width:80px;';
+      btn.onclick=function(){setAyahColor(c.color);};
+      colorsDiv.appendChild(btn);
+    });
+  }
+};
+ lastAyahEl=el;
+  var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
+  var sName=surahs.find(function(x){return x.number==surahNum}).name;
+  $("#modalAyahTitle").textContent="الآية "+AR(ayahNum);
   $("#modalTafsirText").textContent=tafsir;
   $("#ayahModal").hidden=false;
   $("#modalBookmarkBtn").onclick=function(){
