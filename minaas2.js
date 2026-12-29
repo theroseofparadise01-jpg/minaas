@@ -573,7 +573,6 @@ function init(){
   if(nb)nb.onclick=requestNotifPermission;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 
 /* ═══ تثبيت التطبيق (PWA Install Prompt) ═══ */
 var deferredPrompt;
