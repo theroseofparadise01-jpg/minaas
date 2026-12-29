@@ -974,3 +974,9 @@ input:checked + .slider:before{transform:translateX(22px)}
     min-width: 44px !important;
   }
 }
+/* ═══ أنماط النافذة المنبثقة للآيات ═══ */
+.ayah-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.ayah-modal-box{background:var(--paper,#13241e);border-radius:20px;padding:24px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto;border:1px solid var(--gold,#d4af37)}
+.ayah-modal-box h3{color:var(--gold,#d4af37);font-family:'Amiri',serif;margin-bottom:16px;text-align:center}
+.ayah-modal-btn{display:block;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--line,#1f3a30);cursor:pointer;font-family:inherit;font-size:14px}
+.ayah-modal-close{display:block;width:100%;padding:10px;margin-top:12px;border-radius:12px;border:0;background:var(--line,#1f3a30);color:var(--ink,#e8f0ec);cursor:pointer;font-family:inherit}
