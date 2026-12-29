@@ -613,12 +613,25 @@ if('serviceWorker' in navigator){
 (function(){
 "use strict";
 
-// تعريف $ و toast محلياً (لأنهما غير معرّفين في هذا الغلاف)
 var $=function(s){return document.querySelector(s);};
 var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});};
 var toastFn=function(m){var t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);}t.textContent=m;t.classList.add("show");clearTimeout(window.__tt2);window.__tt2=setTimeout(function(){t.classList.remove("show");},2500);};
 
-/* ── 1. استرجاع ألوان الآيات المحفوظة ── */
+/* ── 1. إضافة أرقام الآيات ── */
+function addAyahNumbers(){
+  var ayahs=document.querySelectorAll('.ayah');
+  ayahs.forEach(function(ayah){
+    if(ayah.querySelector('.ayah-num'))return; // ما نضيف مرتين
+    var num=ayah.dataset.ayah;
+    if(!num)return;
+    var numSpan=document.createElement('span');
+    numSpan.className='ayah-num';
+    numSpan.textContent=AR(num);
+    ayah.appendChild(numSpan);
+  });
+}
+
+/* ── 2. استرجاع ألوان الآيات المحفوظة ── */
 function restoreAyahColors(){
   var ayahs=document.querySelectorAll('.ayah');
   ayahs.forEach(function(ayah){
@@ -632,7 +645,7 @@ function restoreAyahColors(){
   });
 }
 
-/* ── 2. تحسين عدّاد الأذكار (مربع "٠/١") ── */
+/* ── 3. تحسين عدّاد الأذكار (مربع "٠/١") ── */
 function enhanceAdhkarCounter(){
   var countBtns=document.querySelectorAll('.count-btn');
   countBtns.forEach(function(btn){
@@ -643,7 +656,6 @@ function enhanceAdhkarCounter(){
     var displayBox=document.createElement('span');
     displayBox.className='count-display-box';
     displayBox.textContent='٠ / '+AR(max);
-    // نحافظ على span الأصلي ونضيف بجانبه
     var originalDisplay=btn.querySelector('.count-display');
     if(originalDisplay)originalDisplay.style.display='none';
     btn.appendChild(displayBox);
@@ -662,50 +674,34 @@ function enhanceAdhkarCounter(){
   });
 }
 
-/* ── 3. تعديل showAyahModal الأصلي ── */
+/* ── 4. تعديل showAyahModal الأصلي ── */
 var originalShowAyahModal=window.showAyahModal;
 window.showAyahModal=function(el){
-  // ننادي الدالة الأصلية أول
   if(originalShowAyahModal)originalShowAyahModal(el);
   
-  // نضيف زر التفسير والهايلايت للنافذة الأصلية
   setTimeout(function(){
     var modal=$("#ayahModal");
     if(!modal||modal.hidden)return;
-    
-    // نتحقق إذا الأزرار موجودة مسبقاً
     if(modal.querySelector('#enhancedTafsirBtn'))return;
     
-    // نبحث عن مكان نضيف فيه الأزرار (modalTafsirText أو modalBookmarkBtn)
-    var insertPoint=modal.querySelector('#modalBookmarkBtn')||modal.querySelector('#modalTafsirText');
+    var insertPoint=modal.querySelector('#modalBookmarkBtn');
     if(!insertPoint)return;
     
-    // زر التفسير
+    // زر التفسير (يُظهر/يُخفي التفسير الموجود)
     var tafsirBtn=document.createElement('button');
     tafsirBtn.id='enhancedTafsirBtn';
     tafsirBtn.className='soft-btn';
-    tafsirBtn.textContent='📖 عرض التفسير';
+    tafsirBtn.textContent='📖 إظهار/إخفاء التفسير';
     tafsirBtn.style.cssText='margin-top:8px;width:100%;display:block;';
     tafsirBtn.onclick=function(){
-      var surahNum=el.dataset.surah;
-      var ayahNum=el.dataset.ayah;
-      var tafsirBox=modal.querySelector('#enhancedTafsirBox');
-      if(tafsirBox){tafsirBox.remove();return;}
-      
-      var loading=document.createElement('div');
-      loading.id='enhancedTafsirBox';
-      loading.style.cssText='background:var(--cream);padding:14px;border-radius:12px;margin-top:10px;border:1px solid var(--line);';
-      loading.innerHTML='<small style="color:var(--gold);font-weight:700;">جاري جلب التفسير...</small>';
-      insertPoint.parentNode.insertBefore(loading,insertPoint.nextSibling);
-      
-      fetch('https://api.alquran.cloud/v1/ayah/'+surahNum+':'+ayahNum+'/ar.muyassar')
-        .then(function(r){return r.json();})
-        .then(function(data){
-          if(data&&data.data&&data.data.text){
-            loading.innerHTML='<small style="color:var(--gold);font-weight:700;display:block;margin-bottom:6px;">التفسير الميسر:</small><p style="font-size:14px;line-height:1.8;margin:0;color:var(--ink);">'+data.data.text+'</p>';
-          }else{loading.innerHTML='<small style="color:#f87171;">التفسير غير متوفر</small>';}
-        })
-        .catch(function(){loading.innerHTML='<small style="color:#f87171;">تعذّر جلب التفسير</small>';});
+      var tafsirText=$("#modalTafsirText");
+      if(!tafsirText)return;
+      var parent=tafsirText.parentNode;
+      if(parent.style.display==='none'){
+        parent.style.display='block';
+      }else{
+        parent.style.display='none';
+      }
     };
     insertPoint.parentNode.insertBefore(tafsirBtn,insertPoint.nextSibling);
     
@@ -744,10 +740,13 @@ window.showAyahModal=function(el){
   },150);
 };
 
-/* ── 4. تشغيل التحسينات ── */
+/* ── 5. تشغيل التحسينات ── */
 function runEnhancements(){
   enhanceAdhkarCounter();
-  setTimeout(function(){restoreAyahColors();},800);
+  setTimeout(function(){
+    addAyahNumbers();
+    restoreAyahColors();
+  },800);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',runEnhancements);
 else runEnhancements();
@@ -756,7 +755,10 @@ document.addEventListener('click',function(e){
   var viewBtn=e.target.closest('[data-view]');
   if(viewBtn){
     setTimeout(function(){
-      if(viewBtn.dataset.view==='quran')restoreAyahColors();
+      if(viewBtn.dataset.view==='quran'){
+        addAyahNumbers();
+        restoreAyahColors();
+      }
       if(viewBtn.dataset.view==='adhkar')enhanceAdhkarCounter();
     },600);
   }
