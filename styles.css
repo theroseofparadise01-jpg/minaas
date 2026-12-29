@@ -1005,3 +1005,46 @@ input:checked + .slider:before{transform:translateX(22px)}
   color: #3d5575 !important;
   border-color: #d5aabd !important;
 }
+/* ═══ عدّاد الأذكار المربع ═══ */
+.count-display-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--gold) !important;
+  min-width: 70px !important;
+  cursor: pointer !important;
+  transition: all 0.3s !important;
+}
+.count-btn:hover .count-display-box {
+  border-color: var(--gold) !important;
+  transform: scale(1.05) !important;
+}
+.count-btn.completed .count-display-box {
+  background: #d4a5a5 !important;
+  color: #3d5575 !important;
+  border-color: #d5aabd !important;
+}
+
+/* ═══ أرقام الآيات ═══ */
+.ayah-num {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  background: var(--green-d, #1e3a5f) !important;
+  color: var(--gold, #ec4899) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  margin: 0 4px !important;
+  vertical-align: middle !important;
+  border: 1.5px solid var(--gold, #ec4899) !important;
+  font-family: 'Amiri', serif !important;
+}
