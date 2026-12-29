@@ -105,6 +105,28 @@ function renderAdhkar(){
   var list=$("#dhikrList");if(!list)return;
   list.className="adhkar-list";
   list.innerHTML=(dhikrData[kind]||[]).map(function(d){
+    return '<article class="adhkar-card"><div class="adhkar-text">'+d.text+'</div><div class="adhkar-actions"><button class="adhkar-btn count-btn" data-max="'+d.count+'"><span class="count-display-box">٠ / '+AR(d.count)+'</span></button></div></article>';
+  }).join("");
+  list.querySelectorAll(".count-btn").forEach(function(btn){
+    var c=0,mx=parseInt(btn.dataset.max),dp=btn.querySelector(".count-display-box");
+    btn.onclick=function(){
+      if(c>=mx)return;
+      c++;
+      dp.textContent=AR(c)+' / '+AR(mx);
+      buzz(15);
+      if(c===mx){
+        btn.classList.add('completed');
+        dp.style.background='#d4a5a5';
+        dp.style.color='#3d5575';
+        toast("✓ أتممت الذكر");
+        checkBadges();
+      }
+    };
+  });
+}
+ var list=$("#dhikrList");if(!list)return;
+  list.className="adhkar-list";
+  list.innerHTML=(dhikrData[kind]||[]).map(function(d){
     return '<article class="adhkar-card"><div class="adhkar-text">'+d.text+'</div><div class="adhkar-actions"><button class="adhkar-btn count-btn" data-max="'+d.count+'"><span class="count-display">٠</span> / '+AR(d.count)+'</button></div></article>';
   }).join("");
   list.querySelectorAll(".count-btn").forEach(function(btn){
@@ -168,7 +190,7 @@ function openSurah(n,highlightAyah){
       var key=n+":"+a.numberInSurah;
       var savedColor=ayahColors[key]?'style="background:'+ayahColors[key]+';padding:2px 4px;border-radius:4px;"':'';
       var hl=(highlightAyah&&a.numberInSurah===highlightAyah)?'style="background:#fef08a;padding:2px 4px;border-radius:4px;"':'';
-      return '<span class="ayah" data-surah="'+n+'" data-ayah="'+a.numberInSurah+'" data-text="'+a.text.replace(/"/g,'&quot;')+'" data-tafsir="'+tafsirData[i].text.replace(/"/g,'&quot;')+'" '+savedColor+hl+' onclick="showAyahModal(this)">'+a.text+' </span>';
+return '<span class="ayah" data-surah="'+n+'" data-ayah="'+a.numberInSurah+'" data-text="'+a.text.replace(/"/g,'&quot;')+'" data-tafsir="'+tafsirData[i].text.replace(/"/g,'&quot;')+'" '+savedColor+hl+' onclick="showAyahModal(this)">'+a.text+' <span class="ayah-num">'+AR(a.numberInSurah)+'</span></span>';
     }).join("");
     if(highlightAyah){setTimeout(function(){var el=document.querySelector('.ayah[data-ayah="'+highlightAyah+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},400);}
     localStorage.setItem("minaas-bm","1");
@@ -176,6 +198,41 @@ function openSurah(n,highlightAyah){
 }
 window.showAyahModal=function(el){
   lastAyahEl=el;
+  var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
+  var sName=surahs.find(function(x){return x.number==surahNum}).name;
+  $("#modalAyahTitle").textContent="الآية "+AR(ayahNum);
+  $("#modalTafsirText").textContent=tafsir;
+  $("#ayahModal").hidden=false;
+  $("#modalBookmarkBtn").onclick=function(){
+    localStorage.setItem("minaas-bookmark",JSON.stringify({surah:sName.replace("سُورَةُ ",""),ayah:ayahNum,surahNum:surahNum}));
+    toast("🔖 تم حفظ علامة الوقوف");
+    $("#ayahModal").hidden=true;
+    checkBookmark();
+  };
+  var colorsDiv=$("#enhancedColorsDiv");
+  if(!colorsDiv){
+    colorsDiv=document.createElement('div');
+    colorsDiv.id='enhancedColorsDiv';
+    colorsDiv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;';
+    var parent=$("#modalBookmarkBtn").parentNode;
+    parent.parentNode.insertBefore(colorsDiv,parent.nextSibling);
+    var colors=[
+      {name:'🟡',color:'#fef08a'},
+      {name:'🟢',color:'#d1fae5'},
+      {name:'🩷',color:'#fce7f3'},
+      {name:'⚪ إزالة',color:''}
+    ];
+    colors.forEach(function(c){
+      var btn=document.createElement('button');
+      btn.className='soft-btn';
+      btn.textContent=c.name;
+      btn.style.cssText='padding:6px 10px;font-size:12px;';
+      btn.onclick=function(){setAyahColor(c.color);};
+      colorsDiv.appendChild(btn);
+    });
+  }
+};
+lastAyahEl=el;
   var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
   var sName=surahs.find(function(x){return x.number==surahNum}).name;
   $("#modalAyahTitle").textContent="الآية "+AR(ayahNum);
@@ -608,160 +665,4 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(r){r.unregister();});});
   if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n);});});
 }
-})();
-/* ═══ تحسينات مئناس: أرقام الآيات + الهايلايت + التفسير + عدّاد الأذكار ═══ */
-(function(){
-"use strict";
-
-var $=function(s){return document.querySelector(s);};
-var AR=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});};
-var toastFn=function(m){var t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);}t.textContent=m;t.classList.add("show");clearTimeout(window.__tt2);window.__tt2=setTimeout(function(){t.classList.remove("show");},2500);};
-
-/* ── 1. إضافة أرقام الآيات ── */
-function addAyahNumbers(){
-  var ayahs=document.querySelectorAll('.ayah');
-  ayahs.forEach(function(ayah){
-    if(ayah.querySelector('.ayah-num'))return; // ما نضيف مرتين
-    var num=ayah.dataset.ayah;
-    if(!num)return;
-    var numSpan=document.createElement('span');
-    numSpan.className='ayah-num';
-    numSpan.textContent=AR(num);
-    ayah.appendChild(numSpan);
-  });
-}
-
-/* ── 2. استرجاع ألوان الآيات المحفوظة ── */
-function restoreAyahColors(){
-  var ayahs=document.querySelectorAll('.ayah');
-  ayahs.forEach(function(ayah){
-    var key=ayah.dataset.surah+":"+ayah.dataset.ayah;
-    var saved=localStorage.getItem("minaas-ayah-"+key);
-    if(saved){
-      ayah.style.background=saved;
-      ayah.style.padding="2px 4px";
-      ayah.style.borderRadius="4px";
-    }
-  });
-}
-
-/* ── 3. تحسين عدّاد الأذكار (مربع "٠/١") ── */
-function enhanceAdhkarCounter(){
-  var countBtns=document.querySelectorAll('.count-btn');
-  countBtns.forEach(function(btn){
-    if(btn.dataset.enhanced)return;
-    btn.dataset.enhanced="1";
-    var max=parseInt(btn.dataset.max||1);
-    var current=0;
-    var displayBox=document.createElement('span');
-    displayBox.className='count-display-box';
-    displayBox.textContent='٠ / '+AR(max);
-    var originalDisplay=btn.querySelector('.count-display');
-    if(originalDisplay)originalDisplay.style.display='none';
-    btn.appendChild(displayBox);
-    btn.onclick=function(){
-      if(current>=max)return;
-      current++;
-      displayBox.textContent=AR(current)+' / '+AR(max);
-      if(navigator.vibrate)navigator.vibrate(15);
-      if(current===max){
-        btn.classList.add('completed');
-        displayBox.style.background='#d4a5a5';
-        displayBox.style.color='#3d5575';
-        toastFn('✓ أتممت الذكر');
-      }
-    };
-  });
-}
-
-/* ── 4. تعديل showAyahModal الأصلي ── */
-var originalShowAyahModal=window.showAyahModal;
-window.showAyahModal=function(el){
-  if(originalShowAyahModal)originalShowAyahModal(el);
-  
-  setTimeout(function(){
-    var modal=$("#ayahModal");
-    if(!modal||modal.hidden)return;
-    if(modal.querySelector('#enhancedTafsirBtn'))return;
-    
-    var insertPoint=modal.querySelector('#modalBookmarkBtn');
-    if(!insertPoint)return;
-    
-    // زر التفسير (يُظهر/يُخفي التفسير الموجود)
-    var tafsirBtn=document.createElement('button');
-    tafsirBtn.id='enhancedTafsirBtn';
-    tafsirBtn.className='soft-btn';
-    tafsirBtn.textContent='📖 إظهار/إخفاء التفسير';
-    tafsirBtn.style.cssText='margin-top:8px;width:100%;display:block;';
-    tafsirBtn.onclick=function(){
-      var tafsirText=$("#modalTafsirText");
-      if(!tafsirText)return;
-      var parent=tafsirText.parentNode;
-      if(parent.style.display==='none'){
-        parent.style.display='block';
-      }else{
-        parent.style.display='none';
-      }
-    };
-    insertPoint.parentNode.insertBefore(tafsirBtn,insertPoint.nextSibling);
-    
-    // أزرار الهايلايت
-    var colorsDiv=document.createElement('div');
-    colorsDiv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;';
-    var colors=[
-      {name:'🟡',color:'#fef08a'},
-      {name:'🟢',color:'#d1fae5'},
-      {name:'🩷',color:'#fce7f3'},
-      {name:'⚪',color:''}
-    ];
-    colors.forEach(function(c){
-      var btn=document.createElement('button');
-      btn.className='soft-btn';
-      btn.textContent=c.name;
-      btn.style.cssText='padding:6px 10px;font-size:12px;';
-      btn.onclick=function(){
-        var key=el.dataset.surah+":"+el.dataset.ayah;
-        if(c.color){
-          el.style.background=c.color;
-          el.style.padding="2px 4px";
-          el.style.borderRadius="4px";
-          localStorage.setItem("minaas-ayah-"+key,c.color);
-        }else{
-          el.style.background="";
-          el.style.padding="";
-          el.style.borderRadius="";
-          localStorage.removeItem("minaas-ayah-"+key);
-        }
-        toastFn(c.color?"🎨 تم تلوين الآية":"أُزيل اللون");
-      };
-      colorsDiv.appendChild(btn);
-    });
-    tafsirBtn.parentNode.insertBefore(colorsDiv,tafsirBtn.nextSibling);
-  },150);
-};
-
-/* ── 5. تشغيل التحسينات ── */
-function runEnhancements(){
-  enhanceAdhkarCounter();
-  setTimeout(function(){
-    addAyahNumbers();
-    restoreAyahColors();
-  },800);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',runEnhancements);
-else runEnhancements();
-
-document.addEventListener('click',function(e){
-  var viewBtn=e.target.closest('[data-view]');
-  if(viewBtn){
-    setTimeout(function(){
-      if(viewBtn.dataset.view==='quran'){
-        addAyahNumbers();
-        restoreAyahColors();
-      }
-      if(viewBtn.dataset.view==='adhkar')enhanceAdhkarCounter();
-    },600);
-  }
-});
-
 })();
