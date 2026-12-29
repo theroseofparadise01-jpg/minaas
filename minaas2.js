@@ -59,7 +59,7 @@ var quotes=[
   {m:"الذكر يطمئن القلوب.",s:"واذكر ربك إذا نسيت."},
   {m:"الله يحب التوابين.",s:"تب إلى الله فإنه يقبل التوبة."}
 ];
- var BADGES=[["📖","أول قراءة",function(){return !!localStorage.getItem("minaas-bm");}],["📿","33 تسبيحة",function(){return count>=33;}],["💯","100 تسبيحة",function(){return count>=100;}]];
+var BADGES=[["📖","أول قراءة",function(){return !!localStorage.getItem("minaas-bm");}],["📿","33 تسبيحة",function(){return count>=33;}],["💯","100 تسبيحة",function(){return count>=100;}]];
 
 var surahs=[],prayerT=null,fastLog=new Set(JSON.parse(localStorage.getItem("minaas-fast")||"[]"));
 var qB=0;
@@ -84,7 +84,7 @@ document.addEventListener("click",function(e){
   if(b){e.preventDefault();setView(b.dataset.view);}
 });
 
-/* ═══ الأذكار ═══ */
+/* ═══ الأذكار (مع العدّاد المحسّن) ═══ */
 function initAdhkar(){
   var tabsEl=$("#adhkarTabs");
   if(tabsEl){
@@ -101,6 +101,7 @@ function initAdhkar(){
   }
   renderAdhkar();
 }
+
 function renderAdhkar(){
   var list=$("#dhikrList");if(!list)return;
   list.className="adhkar-list";
@@ -124,16 +125,6 @@ function renderAdhkar(){
     };
   });
 }
- var list=$("#dhikrList");if(!list)return;
-  list.className="adhkar-list";
-  list.innerHTML=(dhikrData[kind]||[]).map(function(d){
-    return '<article class="adhkar-card"><div class="adhkar-text">'+d.text+'</div><div class="adhkar-actions"><button class="adhkar-btn count-btn" data-max="'+d.count+'"><span class="count-display">٠</span> / '+AR(d.count)+'</button></div></article>';
-  }).join("");
-  list.querySelectorAll(".count-btn").forEach(function(btn){
-    var c=0,mx=parseInt(btn.dataset.max),dp=btn.querySelector(".count-display");
-    btn.onclick=function(){if(c>=mx)return;c++;dp.textContent=AR(c);buzz(15);if(c===mx){btn.style.background="#1c594c";btn.style.color="#fff";toast("✓ أتممت");}};
-  });
-}
 
 /* ═══ المسبحة ═══ */
 function initTasbih(){
@@ -147,7 +138,7 @@ function initTasbih(){
   var p=$("#tasbihPhrase");if(p)p.textContent=phrases[pi];
 }
 
-/* ═══ القرآن الكريم ═══ */
+/* ═══ القرآن الكريم (مع أرقام الآيات) ═══ */
 function loadSurahs(){
   if(surahs.length){drawSurahList(surahs);return;}
   var el=$("#surahList");if(!el)return;
@@ -178,6 +169,7 @@ function initQuran(){
   if(cm)cm.onclick=function(){$("#ayahModal").hidden=true;};
   checkBookmark();
 }
+
 function openSurah(n,highlightAyah){
   var s=surahs.find(function(x){return x.number===n;});
   if(!s)return;
@@ -190,12 +182,13 @@ function openSurah(n,highlightAyah){
       var key=n+":"+a.numberInSurah;
       var savedColor=ayahColors[key]?'style="background:'+ayahColors[key]+';padding:2px 4px;border-radius:4px;"':'';
       var hl=(highlightAyah&&a.numberInSurah===highlightAyah)?'style="background:#fef08a;padding:2px 4px;border-radius:4px;"':'';
-return '<span class="ayah" data-surah="'+n+'" data-ayah="'+a.numberInSurah+'" data-text="'+a.text.replace(/"/g,'&quot;')+'" data-tafsir="'+tafsirData[i].text.replace(/"/g,'&quot;')+'" '+savedColor+hl+' onclick="showAyahModal(this)">'+a.text+' <span class="ayah-num">'+AR(a.numberInSurah)+'</span></span>';
+      return '<span class="ayah" data-surah="'+n+'" data-ayah="'+a.numberInSurah+'" data-text="'+a.text.replace(/"/g,'&quot;')+'" data-tafsir="'+tafsirData[i].text.replace(/"/g,'&quot;')+'" '+savedColor+hl+' onclick="showAyahModal(this)">'+a.text+' <span class="ayah-num">'+AR(a.numberInSurah)+'</span></span>';
     }).join("");
     if(highlightAyah){setTimeout(function(){var el=document.querySelector('.ayah[data-ayah="'+highlightAyah+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},400);}
     localStorage.setItem("minaas-bm","1");
   }).catch(function(){$("#surahText").innerHTML='<div class="empty-state">فشل التحميل.</div>';});
 }
+
 window.showAyahModal=function(el){
   lastAyahEl=el;
   var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
@@ -209,6 +202,7 @@ window.showAyahModal=function(el){
     $("#ayahModal").hidden=true;
     checkBookmark();
   };
+  // أزرار الهايلايت
   var colorsDiv=$("#enhancedColorsDiv");
   if(!colorsDiv){
     colorsDiv=document.createElement('div');
@@ -232,19 +226,7 @@ window.showAyahModal=function(el){
     });
   }
 };
-lastAyahEl=el;
-  var surahNum=el.dataset.surah,ayahNum=el.dataset.ayah,tafsir=el.dataset.tafsir;
-  var sName=surahs.find(function(x){return x.number==surahNum}).name;
-  $("#modalAyahTitle").textContent="الآية "+AR(ayahNum);
-  $("#modalTafsirText").textContent=tafsir;
-  $("#ayahModal").hidden=false;
-  $("#modalBookmarkBtn").onclick=function(){
-    localStorage.setItem("minaas-bookmark",JSON.stringify({surah:sName.replace("سُورَةُ ",""),ayah:ayahNum,surahNum:surahNum}));
-    toast("🔖 تم حفظ علامة الوقوف");
-    $("#ayahModal").hidden=true;
-    checkBookmark();
-  };
-};
+
 window.setAyahColor=function(color){
   if(!lastAyahEl){toast("افتح آية أولاً");return;}
   var key=lastAyahEl.dataset.surah+":"+lastAyahEl.dataset.ayah;
@@ -254,12 +236,14 @@ window.setAyahColor=function(color){
   $("#ayahModal").hidden=true;
   toast(color?"🎨 تم تلوين الآية":"أُزيل اللون");
 };
+
 window.copyAyah=function(){
   if(!lastAyahEl)return;
   var txt=lastAyahEl.dataset.text;
   if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("📋 تم نسخ الآية");});}
   else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("📋 تم نسخ الآية");}
 };
+
 function checkBookmark(){
   var bm=JSON.parse(localStorage.getItem("minaas-bookmark")||"null");
   var banner=$("#bookmarkBanner");
@@ -467,10 +451,8 @@ function buildNoorCard() {
     "القرآن نور، فاستضئ به.",
     "السنة هدي، فاتبعها."
   ];
-  
   var dayNum = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
   var msg = messages[dayNum % messages.length];
-  
   var card = document.createElement("div");
   card.className = "zad-card";
   card.id = "noorCard";
@@ -478,18 +460,17 @@ function buildNoorCard() {
     '<div class="noor-message">' +
       '<p style="font-size:18px;line-height:2;text-align:center;color:#3d5575;font-family:\'Amiri\',serif;">' + msg + '</p>' +
     '</div>';
-  
   return card;
 }
-/* ═══ بطاقات الرئيسية ═══ */
+
 /* ═══ بطاقات الرئيسية ═══ */
 function buildHome(){
   var home=$("#home");if(!home)return;
   var anchor=home.querySelector(".daily-quote");
   if(anchor){
     var dayNum=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/86400000);
-var q=quotes[Math.floor(dayNum/2)%quotes.length];
-   var pm=anchor.querySelector("p");if(pm)pm.textContent=q.m;
+    var q=quotes[Math.floor(dayNum/2)%quotes.length];
+    var pm=anchor.querySelector("p");if(pm)pm.textContent=q.m;
     var ps=anchor.querySelector("small");if(ps)ps.textContent=q.s;
   }
   if(!$("#noorCard")){
@@ -531,7 +512,7 @@ var q=quotes[Math.floor(dayNum/2)%quotes.length];
   }
 }
 
-/* ═══ أزرار التنقل الجديدة (السنن، الأدعية، الإنجازات) ═══ */
+/* ═══ أزرار التنقل الجديدة ═══ */
 function addNewSections(){
   var main=$(".main");if(!main)return;
   if(!$("#dyn-sunan")){
@@ -562,7 +543,7 @@ function addNavButtons(){
   });
 }
 
- /* ═══ نظام الإشعارات ═══ */
+/* ═══ نظام الإشعارات ═══ */
 function requestNotifPermission(){
   if('Notification' in window && Notification.permission==='default'){
     Notification.requestPermission().then(function(p){
@@ -616,6 +597,7 @@ function updateQiblaSound(currentBearing){
     qiblaOsc.start();
   }catch(e){}
 }
+
 /* ═══ التهيئة ═══ */
 function init(){
   addNewSections();addNavButtons();
@@ -626,15 +608,14 @@ function init(){
   var td=$("#todayDate");if(td)td.textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
   setInterval(checkBadges,30000);
   console.log("✅ مِئناس شغال");
-   var nb=$("#notifyBtn");
+  var nb=$("#notifyBtn");
   if(nb)nb.onclick=requestNotifPermission;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 
-/* ═══ تثبيت التطبيق (PWA Install Prompt) ═══ */
+/* ═══ تثبيت التطبيق ═══ */
 var deferredPrompt;
 var installBtn=document.getElementById('installBtn');
-
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();
   deferredPrompt=e;
@@ -653,7 +634,6 @@ window.addEventListener('beforeinstallprompt',function(e){
     };
   }
 });
-
 window.addEventListener('appinstalled',function(){
   if(installBtn)installBtn.style.display='none';
   toast('🎉 تم تثبيت مِئناس بنجاح!');
