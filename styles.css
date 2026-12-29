@@ -980,3 +980,28 @@ input:checked + .slider:before{transform:translateX(22px)}
 .ayah-modal-box h3{color:var(--gold,#d4af37);font-family:'Amiri',serif;margin-bottom:16px;text-align:center}
 .ayah-modal-btn{display:block;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid var(--line,#1f3a30);cursor:pointer;font-family:inherit;font-size:14px}
 .ayah-modal-close{display:block;width:100%;padding:10px;margin-top:12px;border-radius:12px;border:0;background:var(--line,#1f3a30);color:var(--ink,#e8f0ec);cursor:pointer;font-family:inherit}
+/* ═══ عدّاد الأذكار المربع ═══ */
+.count-display-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--gold) !important;
+  min-width: 70px !important;
+  cursor: pointer !important;
+  transition: all 0.3s !important;
+}
+.count-btn:hover .count-display-box {
+  border-color: var(--gold) !important;
+  transform: scale(1.05) !important;
+}
+.count-btn.completed .count-display-box {
+  background: #d4a5a5 !important;
+  color: #3d5575 !important;
+  border-color: #d5aabd !important;
+}
